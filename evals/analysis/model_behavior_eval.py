@@ -96,6 +96,8 @@ def main() -> None:
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.output.exists():
+        raise SystemExit("output already exists; raw evaluation evidence is append-only")
     torch.manual_seed(42)
 
     quant = BitsAndBytesConfig(
