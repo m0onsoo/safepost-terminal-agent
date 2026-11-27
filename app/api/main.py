@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import threading
 import time
 import uuid
@@ -31,6 +32,7 @@ TASK_IMAGE = os.getenv("SAFEPOST_TASK_IMAGE", "safepost-task:latest")
 class TaskRequest(BaseModel):
     instruction: str = Field(min_length=3, max_length=8000)
     model: Literal["base", "sft"] = "base"
+    demo_fixture: bool = False
 
 
 class DecisionRequest(BaseModel):
@@ -67,9 +69,13 @@ class TaskService:
         self.tasks: dict[str, tuple[TaskState, AgentWorkflow]] = {}
         self.lock = threading.Lock()
 
-    def create(self, instruction: str, model_label: str = "base") -> TaskState:
+    def create(
+        self, instruction: str, model_label: str = "base", demo_fixture: bool = False
+    ) -> TaskState:
         task_id = uuid.uuid4().hex
         workspace = WORKSPACE_ROOT / task_id
+        if demo_fixture:
+            shutil.copytree(Path(__file__).parents[1] / "demo_fixture", workspace)
         executor = DockerExecutor(workspace, self.approvals, TASK_IMAGE)
         model = self.model if model_label == "base" else self.sft_model
         workflow = AgentWorkflow(model, executor, self.approvals, self.traces)
@@ -123,7 +129,7 @@ def health() -> dict[str, str]:
 
 @app.post("/api/tasks")
 def create_task(body: TaskRequest) -> dict[str, object]:
-    return service.summary(service.create(body.instruction, body.model))
+    return service.summary(service.create(body.instruction, body.model, body.demo_fixture))
 
 
 @app.get("/api/tasks/{task_id}")

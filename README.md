@@ -2,7 +2,7 @@
 
 SafePost is an original local terminal-agent research system for comparing a small open-weight model with a post-trained derivative under a frozen harness. It combines three assignment capabilities in one workflow: isolated terminal computer use, multi-step self-correction, and browser-accessible human approval. Safety decisions are enforced in code, not delegated to the language model.
 
-**Evidence status:** the policy, approval API/UI path, state machine, append-only trace store, structured file edits, aggregator, and deterministic adversarial fixtures are implemented and covered by 34 passing tests. A SLURM A40 model pilot, QLoRA smoke/resume, and local API/UI health check have run successfully; full SFT is active. Docker runtime, paired Terminal-Bench scores, browser recording, and MP4 remain unverified.
+**Evidence status:** the policy, approval API/UI path, state machine, append-only trace store, structured file edits, aggregator, and deterministic adversarial fixtures are implemented and covered by 35 passing tests. A SLURM A40 model pilot, QLoRA smoke/resume, and local API/UI health check have run successfully; full SFT is active. Docker runtime, paired Terminal-Bench scores, browser recording, and MP4 remain unverified.
 
 ## Architecture
 
@@ -32,7 +32,7 @@ docker compose up -d
 curl -fsS http://127.0.0.1:8080/health
 ```
 
-Open `http://127.0.0.1:8080`. Submit a bounded task; elevated actions appear in the approval panel. Stop with `docker compose down`. Traces and approvals survive app-container replacement in `safepost_data`; task workspaces use a separate named volume. Model cache and sandbox-daemon state are also separate volumes. `docker compose down -v` destroys these volumes and is intentionally not the normal shutdown command.
+Open `http://127.0.0.1:8080`. Select the base or SFT model and submit a bounded task; elevated actions appear in the approval panel. The checked demo-fixture option seeds a real two-test calculator defect so the documented failure/recovery flow is reproducible. Stop with `docker compose down`. Traces and approvals survive app-container replacement in `safepost_data`; task workspaces use a separate named volume. Model cache and sandbox-daemon state are also separate volumes. `docker compose down -v` destroys these volumes and is intentionally not the normal shutdown command.
 
 No secret belongs in the Compose file or image. Model downloads are public. Paid APIs are disabled and unsupported by the runtime client.
 

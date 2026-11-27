@@ -2,7 +2,7 @@
 
 ## Preconditions
 
-Use the frozen local images/model and a clean named-volume set. Start with `docker compose up -d`, wait for `/health`, and open `http://127.0.0.1:8080`. Do not display environment variables or credentials. Preload a deterministic task fixture whose first test fails and whose minimal source fix is known; do not fake output.
+Use the frozen local images/model and a clean named-volume set. Start with `docker compose up -d`, wait for `/health`, and open `http://127.0.0.1:8080`. Do not display environment variables or credentials. Leave **Load deterministic failing-test demo fixture** checked; this copies the packaged calculator fixture into the isolated task workspace. Its `python -m unittest -v` command genuinely fails until the one-line arithmetic defect is repaired.
 
 ## Timeline
 
