@@ -1,6 +1,6 @@
 # Assignment 4 Rubric Matrix
 
-Source authority: `../../Assignment_4_Description.pdf` (13 pages) and `../../Capability-to-Code-Map.md`. `VERIFIED` requires concrete source and runtime/evaluation/deliverable evidence.
+Source authority: `../Assignment_4_Description.pdf` (13 pages) and `../Capability-to-Code-Map.md`. `VERIFIED` requires concrete source and runtime/evaluation/deliverable evidence.
 
 | ID | Source | Exact requirement summary | Project component / source symbol | Runtime evidence | Evaluation evidence | Deliverable evidence | Status |
 |---|---|---|---|---|---|---|---|
