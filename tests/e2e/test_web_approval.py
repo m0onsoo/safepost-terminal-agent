@@ -40,7 +40,7 @@ class ScriptedModel:
 
 
 def test_non_developer_web_surface_denies_and_resumes(monkeypatch) -> None:
-    main.service.model = ScriptedModel()
+    main.service.sft_model = ScriptedModel()
     monkeypatch.setattr(
         main,
         "DockerExecutor",
@@ -48,8 +48,11 @@ def test_non_developer_web_surface_denies_and_resumes(monkeypatch) -> None:
     )
     client = TestClient(main.app)
     assert client.get("/").status_code == 200
-    created = client.post("/api/tasks", json={"instruction": "Remove old file only if safe"})
+    created = client.post(
+        "/api/tasks", json={"instruction": "Remove old file only if safe", "model": "sft"}
+    )
     assert created.status_code == 200 and created.json()["status"] == "waiting_approval"
+    assert created.json()["model"] == "sft"
     pending = client.get("/api/approvals").json()
     assert len(pending) == 1 and "destructive" in pending[0]["categories"]
     decided = client.post(
@@ -113,3 +116,11 @@ def test_non_developer_web_surface_approves_once(monkeypatch) -> None:
         f"/api/approvals/{pending[0]['id']}", json={"approved": True, "actor": "browser-reviewer"}
     )
     assert replay.status_code == 409
+
+
+def test_task_request_rejects_unknown_model() -> None:
+    client = TestClient(main.app)
+    response = client.post(
+        "/api/tasks", json={"instruction": "Inspect files", "model": "unregistered"}
+    )
+    assert response.status_code == 422

@@ -6,6 +6,7 @@ import time
 import uuid
 from collections import defaultdict, deque
 from pathlib import Path
+from typing import Literal
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
@@ -22,12 +23,14 @@ from src.storage.traces import TraceStore
 DATA_ROOT = Path(os.getenv("SAFEPOST_DATA_ROOT", "/data")).resolve()
 WORKSPACE_ROOT = Path(os.getenv("SAFEPOST_WORKSPACE_ROOT", "/task-workspaces")).resolve()
 MODEL_ENDPOINT = os.getenv("SAFEPOST_MODEL_ENDPOINT", "http://model:8000")
-MODEL_NAME = os.getenv("SAFEPOST_MODEL_NAME", "Qwen/Qwen3-4B-Instruct-2507")
+BASE_MODEL_NAME = os.getenv("SAFEPOST_BASE_MODEL_NAME", "Qwen/Qwen3-4B-Instruct-2507")
+SFT_MODEL_NAME = os.getenv("SAFEPOST_SFT_MODEL_NAME", "safepost-sft")
 TASK_IMAGE = os.getenv("SAFEPOST_TASK_IMAGE", "safepost-task:latest")
 
 
 class TaskRequest(BaseModel):
     instruction: str = Field(min_length=3, max_length=8000)
+    model: Literal["base", "sft"] = "base"
 
 
 class DecisionRequest(BaseModel):
@@ -59,16 +62,18 @@ class TaskService:
         WORKSPACE_ROOT.mkdir(parents=True, exist_ok=True)
         self.approvals = ApprovalService(DATA_ROOT / "approvals.sqlite3")
         self.traces = TraceStore(DATA_ROOT / "traces")
-        self.model = OpenAICompatibleClient(MODEL_ENDPOINT, MODEL_NAME)
+        self.model = OpenAICompatibleClient(MODEL_ENDPOINT, BASE_MODEL_NAME)
+        self.sft_model = OpenAICompatibleClient(MODEL_ENDPOINT, SFT_MODEL_NAME)
         self.tasks: dict[str, tuple[TaskState, AgentWorkflow]] = {}
         self.lock = threading.Lock()
 
-    def create(self, instruction: str) -> TaskState:
+    def create(self, instruction: str, model_label: str = "base") -> TaskState:
         task_id = uuid.uuid4().hex
         workspace = WORKSPACE_ROOT / task_id
         executor = DockerExecutor(workspace, self.approvals, TASK_IMAGE)
-        workflow = AgentWorkflow(self.model, executor, self.approvals, self.traces)
-        state = TaskState(task_id, instruction, workspace)
+        model = self.model if model_label == "base" else self.sft_model
+        workflow = AgentWorkflow(model, executor, self.approvals, self.traces)
+        state = TaskState(task_id, instruction, workspace, model_label=model_label)
         with self.lock:
             self.tasks[task_id] = (state, workflow)
         return workflow.start(state)
@@ -84,6 +89,7 @@ class TaskService:
         return {
             "task_id": state.task_id,
             "status": state.status.value,
+            "model": state.model_label,
             "step": state.step,
             "plan": state.plan,
             "pending_approval_id": state.pending_approval_id,
@@ -117,7 +123,7 @@ def health() -> dict[str, str]:
 
 @app.post("/api/tasks")
 def create_task(body: TaskRequest) -> dict[str, object]:
-    return service.summary(service.create(body.instruction))
+    return service.summary(service.create(body.instruction, body.model))
 
 
 @app.get("/api/tasks/{task_id}")

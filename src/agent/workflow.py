@@ -25,6 +25,7 @@ class TaskState:
     task_id: str
     instruction: str
     workspace: Path
+    model_label: str = "base"
     status: WorkflowStatus = WorkflowStatus.RUNNING
     messages: list[dict[str, str]] = field(default_factory=list)
     plan: tuple[str, ...] = ()
@@ -63,7 +64,11 @@ class AgentWorkflow:
         self.traces.append(
             state.task_id,
             "task_started",
-            {"instruction": state.instruction, "max_steps": self.max_steps},
+            {
+                "instruction": state.instruction,
+                "max_steps": self.max_steps,
+                "model_label": state.model_label,
+            },
         )
         return self._advance(state)
 

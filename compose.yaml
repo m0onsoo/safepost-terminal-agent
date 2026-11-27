@@ -35,6 +35,11 @@ services:
       - cdbee75f17c01a7cc42f958dc650907174af0554
       - --served-model-name
       - Qwen/Qwen3-4B-Instruct-2507
+      - --enable-lora
+      - --max-loras
+      - "1"
+      - --lora-modules
+      - safepost-sft=/models/adapter
       - --dtype
       - auto
       - --max-model-len
@@ -43,6 +48,7 @@ services:
       HF_HOME: /models/cache
     volumes:
       - model_cache:/models/cache
+      - ${SAFEPOST_ADAPTER_PATH:-./artifacts/hf-package/adapter}:/models/adapter:ro
     networks: [model_net, egress]
     deploy:
       resources:
@@ -65,7 +71,8 @@ services:
       SAFEPOST_DATA_ROOT: /data
       SAFEPOST_WORKSPACE_ROOT: /task-workspaces
       SAFEPOST_MODEL_ENDPOINT: http://model:8000
-      SAFEPOST_MODEL_NAME: Qwen/Qwen3-4B-Instruct-2507
+      SAFEPOST_BASE_MODEL_NAME: Qwen/Qwen3-4B-Instruct-2507
+      SAFEPOST_SFT_MODEL_NAME: safepost-sft
       SAFEPOST_TASK_IMAGE: python:3.11.11-slim-bookworm
     depends_on:
       sandbox-daemon:
