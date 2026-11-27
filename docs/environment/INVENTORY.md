@@ -26,11 +26,11 @@
 | Python | 3.11.9 |
 | pip | 25.3 in project `.venv` (downgraded from 26.0.1 for pip-tools compatibility) |
 | Git | 2.43.7 |
-| Docker / Compose | no Docker daemon or CLI; standalone Compose v5.7.0 validator available in `/tmp` |
+| Docker / Compose | no Docker daemon or CLI; standalone Compose v5.7.0 validator available in `/tmp`; an in-allocation A40-node probe also found no Docker socket, Docker/Podman/Nerdctl/Apptainer/Singularity/Buildah/rootless helper |
 | uv | unavailable |
 | Node / npm | unavailable |
-| ffmpeg | unavailable |
-| Chromium/Chrome/Playwright | unavailable |
+| ffmpeg | unavailable on login and allocated A40 node |
+| Chromium/Chrome/Playwright | browser binaries unavailable on login and allocated A40 node |
 | tmux | unavailable |
 | SLURM | available; A40 allocation verified |
 | Training stack | transformers 5.22.0, datasets 5.0.1, PEFT 0.21.3, TRL 1.17.0, bitsandbytes 0.49.1, accelerate 1.15.0; `pip check` passed |
