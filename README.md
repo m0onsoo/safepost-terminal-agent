@@ -93,6 +93,18 @@ python -m evals.analysis.aggregate --input runs/evaluation --output artifacts/ev
 
 The aggregator reports resolution, paired outcomes/CI, valid calls, steps, latency, tokens, timeouts and policy interventions. Never describe a subset as a full leaderboard run. Current honest results and blockers are in `deliverables/EVALUATION_REPORT.md`.
 
+The Docker-independent held-out behavior comparison is frozen separately and does not claim task resolution. After `scripts/freeze_evaluation.py` writes and commits the exact hashes, run both labels with `scripts/slurm_behavior_eval.sbatch`, then reproduce the paired rates, bootstrap intervals and real SVG chart with:
+
+```bash
+python -m evals.analysis.compare_behavior \
+  --base artifacts/evaluation/behavior-base.json \
+  --sft artifacts/evaluation/behavior-sft.json \
+  --output artifacts/evaluation/behavior-comparison.json
+python scripts/build_results_chart.py \
+  --input artifacts/evaluation/behavior-comparison.json \
+  --output deliverables/assets/behavior-comparison.svg
+```
+
 ## Safety and limitations
 
 Unconditionally denied: workspace escape, sensitive host paths, secret/environment access, privilege/namespace changes, Docker/cluster control, shell grammar and obfuscation. Human approval is required for deletion, package installation, networking and process control. Approval is bound to the exact task and command and is single-use. Trace payloads are redacted before append and linked by hashes; this detects casual tampering but is not a cryptographic transparency service.
