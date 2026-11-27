@@ -1,0 +1,7 @@
+FROM python:3.11.11-slim-bookworm
+RUN groupadd --gid 65532 task && useradd --uid 65532 --gid 65532 --no-create-home task
+WORKDIR /workspace
+USER 65532:65532
+ENTRYPOINT []
+CMD ["python","--version"]
+

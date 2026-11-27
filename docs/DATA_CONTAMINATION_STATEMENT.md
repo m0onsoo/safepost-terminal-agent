@@ -1,0 +1,8 @@
+# Data Contamination Statement
+
+Terminal-Bench is evaluation-only. Its prompts, task files, tests, solutions, trajectories and reference outputs are prohibited from `training/`. The intended training source is `SWE-Gym/OpenHands-SFT-Trajectories` revision `4aaa5a4a4b5861f4799d2336908760c190ac3b17`, split `train.success.oss`, converted with repository-grouped train/dev partitioning.
+
+`scripts/check_contamination.py` scans constructed training files for benchmark names, common aliases and the standard benchmark-canary phrase. Physical directory separation and manifest provenance complement this lexical check. On 2026-11-26, the pinned source produced 491 accepted records: 445 training records across 10 repository groups and 46 development records from the held-out `python__mypy` group. All 8,138 retained assistant messages parsed as JSON actions. The scanner reported zero configured findings in the generated files; its machine-readable result is `artifacts/data/contamination-report.json` and dataset statistics are in `training/data/processed/manifest.json` (both retained locally and ignored by Git).
+
+Unsupported or shell-ambiguous assistant calls were excluded during conversion (1,492 assistant messages); their paired execution-result messages were also removed. Upstream success evidence is the official `train.success.oss` split, not a local re-execution of every source repository. These checks cannot establish that the pretrained base model never encountered benchmark material, prove semantic decontamination, or detect paraphrased benchmark content. The statement therefore claims only the recorded provenance, physical separation and configured lexical checks.
+

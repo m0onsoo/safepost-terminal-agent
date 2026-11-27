@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SafePost Terminal Agent</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1118;--panel:#121c27;--line:#28394a;--accent:#67e8b4;--warn:#ffca6b;--bad:#ff7b72}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e6edf3;font:15px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+    main{max-width:1100px;margin:auto;padding:28px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+    h1{font-size:24px}h2{font-size:16px;color:var(--accent)}textarea,input{width:100%;background:#081018;color:#e6edf3;border:1px solid var(--line);border-radius:6px;padding:10px}textarea{min-height:130px}
+    button{border:0;border-radius:6px;padding:9px 13px;margin:6px 4px 0 0;background:var(--accent);color:#062217;font-weight:700;cursor:pointer}.deny{background:var(--bad);color:#250606}.approve{background:var(--warn);color:#261a00}
+    pre{white-space:pre-wrap;overflow:auto;max-height:480px;background:#081018;padding:12px;border-radius:6px}.card{border-top:1px solid var(--line);padding:12px 0}.muted{color:#9caaba}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body><main>
+  <h1>SafePost Terminal Agent</h1><p class="muted">Local Docker deployment · every elevated-risk action pauses here</p>
+  <div class="grid">
+    <section class="panel"><h2>Submit task</h2><textarea id="instruction" placeholder="Describe a bounded software-engineering task..."></textarea><button onclick="submitTask()">Run</button><p id="task"></p></section>
+    <section class="panel"><h2>Pending approvals</h2><div id="approvals">Loading…</div></section>
+  </div>
+  <section class="panel" style="margin-top:18px"><h2>Plan and append-only trace</h2><pre id="trace">Submit a task to view evidence.</pre></section>
+</main><script>
+let taskId=null;
+async function api(path,options={}){const r=await fetch(path,{headers:{'Content-Type':'application/json'},...options});const x=await r.json();if(!r.ok)throw Error(x.detail||r.statusText);return x}
+async function submitTask(){try{const x=await api('/api/tasks',{method:'POST',body:JSON.stringify({instruction:document.getElementById('instruction').value})});taskId=x.task_id;renderTask(x);await refresh()}catch(e){alert(e.message)}}
+function renderTask(x){document.getElementById('task').textContent=`${x.status} · step ${x.step} · ${x.task_id}`}
+async function decide(id,approved){const actor=prompt('Reviewer name or role:','local-reviewer');if(!actor)return;try{const x=await api('/api/approvals/'+id,{method:'POST',body:JSON.stringify({approved,actor})});renderTask(x.task);taskId=x.task.task_id;await refresh()}catch(e){alert(e.message)}}
+async function refresh(){try{const rows=await api('/api/approvals');document.getElementById('approvals').innerHTML=rows.length?rows.map(a=>`<div class="card"><b>${escapeHtml(a.categories.join(', '))}</b><pre>${escapeHtml(a.command)}</pre><button class="approve" onclick="decide('${a.id}',true)">Approve once</button><button class="deny" onclick="decide('${a.id}',false)">Deny</button></div>`).join(''):'<span class="muted">No pending actions.</span>';if(taskId){const t=await api('/api/tasks/'+taskId+'/trace');document.getElementById('trace').textContent=t.map(e=>`${e.timestamp}  ${e.event}\n${JSON.stringify(e.payload,null,2)}`).join('\n\n')}}catch(e){console.error(e)}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}setInterval(refresh,2500);refresh();
+</script></body></html>
+

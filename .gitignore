@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Large/reproducible artifacts
+runs/*
+!runs/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+training/data/*
+!training/data/.gitkeep
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+*.gguf
+wandb/
+
+# Local persistent state and media
+data/
+*.sqlite3
+*.db
+deliverables/*.mp4
+
+# Editors/OS
+.DS_Store
+.idea/
+.vscode/
+

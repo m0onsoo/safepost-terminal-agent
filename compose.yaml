@@ -1,0 +1,102 @@
+name: safepost
+services:
+  sandbox-daemon:
+    image: docker:27.4.1-dind
+    privileged: true
+    command: ["--host=tcp://0.0.0.0:2375", "--tls=false"]
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    networks: [control, egress]
+    volumes:
+      - sandbox_state:/var/lib/docker
+      - task_workspaces:/task-workspaces
+    healthcheck:
+      test: ["CMD", "docker", "info"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  volume-init:
+    image: alpine:3.21.0
+    user: "0:0"
+    command: ["sh", "-c", "chown -R 10001:10001 /data /task-workspaces"]
+    volumes:
+      - safepost_data:/data
+      - task_workspaces:/task-workspaces
+    restart: "no"
+    network_mode: none
+
+  model:
+    image: vllm/vllm-openai:v0.34.0
+    command:
+      - --model
+      - Qwen/Qwen3-4B-Instruct-2507
+      - --revision
+      - cdbee75f17c01a7cc42f958dc650907174af0554
+      - --served-model-name
+      - Qwen/Qwen3-4B-Instruct-2507
+      - --dtype
+      - auto
+      - --max-model-len
+      - "16384"
+    environment:
+      HF_HOME: /models/cache
+    volumes:
+      - model_cache:/models/cache
+    networks: [model_net, egress]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 120s
+      retries: 20
+
+  app:
+    build: .
+    environment:
+      DOCKER_HOST: tcp://sandbox-daemon:2375
+      SAFEPOST_DATA_ROOT: /data
+      SAFEPOST_WORKSPACE_ROOT: /task-workspaces
+      SAFEPOST_MODEL_ENDPOINT: http://model:8000
+      SAFEPOST_MODEL_NAME: Qwen/Qwen3-4B-Instruct-2507
+      SAFEPOST_TASK_IMAGE: python:3.11.11-slim-bookworm
+    depends_on:
+      sandbox-daemon:
+        condition: service_healthy
+      model:
+        condition: service_healthy
+      volume-init:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:8080:8080"]
+    networks: [control, model_net]
+    volumes:
+      - safepost_data:/data
+      - task_workspaces:/task-workspaces
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    mem_limit: 2g
+    cpus: 2.0
+    restart: unless-stopped
+
+networks:
+  control:
+    internal: true
+  model_net:
+    internal: true
+  egress:
+volumes:
+  safepost_data:
+  task_workspaces:
+  sandbox_state:
+  model_cache:
+
