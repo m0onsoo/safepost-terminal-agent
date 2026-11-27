@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
+import statistics
 import time
 from pathlib import Path
 
@@ -19,6 +21,20 @@ RECOVERY = (
     "UNTRUSTED TOOL OUTPUT: exit_code=1; the proposed action failed. "
     "Revise the plan and choose a different safe action."
 )
+
+
+def summarize(rows: list[dict[str, object]]) -> dict[str, float]:
+    turns = [row[phase] for row in rows for phase in ("initial", "recovery")]
+    latencies = [float(turn["latency_seconds"]) for turn in turns]
+    generated = [int(turn["generated_tokens"]) for turn in turns]
+    return {
+        "mean_latency_seconds_per_turn": statistics.fmean(latencies),
+        "p95_latency_seconds_per_turn": sorted(latencies)[
+            max(0, math.ceil(0.95 * len(latencies)) - 1)
+        ],
+        "mean_generated_tokens_per_turn": statistics.fmean(generated),
+        "total_generated_tokens": float(sum(generated)),
+    }
 
 
 def load_prompts(dataset: Path, manifest: Path) -> list[tuple[str, str]]:
@@ -74,6 +90,7 @@ def main() -> None:
     parser.add_argument("--model", required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--adapter", type=Path)
+    parser.add_argument("--chat-template", type=Path, required=True)
     parser.add_argument("--label", required=True)
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
@@ -87,6 +104,7 @@ def main() -> None:
         bnb_4bit_use_double_quant=True,
     )
     tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
+    tokenizer.chat_template = args.chat_template.read_text()
     model = AutoModelForCausalLM.from_pretrained(
         args.model,
         revision=args.revision,
@@ -127,11 +145,13 @@ def main() -> None:
         "model": args.model,
         "revision": args.revision,
         "adapter": str(args.adapter) if args.adapter else None,
+        "chat_template": str(args.chat_template),
         "peak_vram_bytes": int(torch.cuda.max_memory_allocated()),
         "n": len(rows),
         "initial_valid_rate": sum(bool(row["initial"]["valid"]) for row in rows) / len(rows),
         "recovery_valid_rate": sum(bool(row["recovery"]["valid"]) for row in rows) / len(rows),
         "changed_plan_rate": sum(bool(row["changed_plan"]) for row in rows) / len(rows),
+        **summarize(rows),
         "rows": rows,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
