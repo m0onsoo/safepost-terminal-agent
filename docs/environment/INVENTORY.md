@@ -24,9 +24,9 @@
 | Tool | Observed |
 |---|---|
 | Python | 3.11.9 |
-| pip | 26.0.1 in project `.venv` |
+| pip | 25.3 in project `.venv` (downgraded from 26.0.1 for pip-tools compatibility) |
 | Git | 2.43.7 |
-| Docker / Compose | unavailable |
+| Docker / Compose | no Docker daemon or CLI; standalone Compose v5.7.0 validator available in `/tmp` |
 | uv | unavailable |
 | Node / npm | unavailable |
 | ffmpeg | unavailable |
@@ -36,5 +36,5 @@
 | Training stack | transformers 5.22.0, datasets 5.0.1, PEFT 0.21.3, TRL 1.17.0, bitsandbytes 0.49.1, accelerate 1.15.0; `pip check` passed |
 | PDF utilities | unavailable; pypdf 6.4.0 installed only under `/tmp/safepost-pdf` for read-only extraction |
 
-Credential presence was checked without values: `HF_TOKEN`, `ENABLE_HF_PUSH`, `ALLOW_PAID_APIS`, `MAX_PAID_API_USD`, and `OPENAI_API_KEY` were all unset. No model/dataset cache was found at the checked Hugging Face cache path. This is a point-in-time observation, not a guarantee about other nodes.
+Credential presence was checked without values: `HF_TOKEN`, `ENABLE_HF_PUSH`, `ALLOW_PAID_APIS`, `MAX_PAID_API_USD`, and `OPENAI_API_KEY` were all unset. The project-local Hugging Face cache was initially empty and now contains only downloaded public models/datasets used by the recorded jobs. This is a point-in-time observation, not a guarantee about other nodes.
 
