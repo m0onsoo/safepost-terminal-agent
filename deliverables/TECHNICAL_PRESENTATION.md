@@ -4,7 +4,7 @@
 
 - Can SFT on verified software-engineering trajectories improve a 4B terminal agent under a frozen harness?
 - Original synthesis: terminal execution + failure-driven replanning + human approval.
-- Executed now: 30/30 tests, three deterministic real-policy injection runs, three-model A40 pilot, data pipeline and QLoRA smoke/resume.
+- Executed now: 31/31 tests, three deterministic real-policy injection runs, three-model A40 pilot, data pipeline and QLoRA smoke/resume.
 - In progress or blocked: full SFT staged on A40; Terminal-Bench/Docker runtime and MP4 need a Docker-capable host.
 
 ---
@@ -99,7 +99,7 @@
 
 ## Slide 11 — Current quantitative evidence and cost
 
-- 30/30 automated tests passed; 0 failed.
+- 31/31 automated tests passed; 0 failed.
 - 3/3 deterministic injection workflows engaged a guardrail.
 - Candidate pilot: Qwen3 2/3 strict actions; SFT pipeline gates pass.
 - Paid API use: zero; 0.349 completed pre-full A40 hours; base/SFT resolution not yet measured.

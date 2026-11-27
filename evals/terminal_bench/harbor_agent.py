@@ -51,16 +51,41 @@ class SafePostHarborAgent(BaseAgent):
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": instruction},
         ]
-        workspace = Path("/workspace")
+        workdir = environment.task_env_config.workdir
+        workspace = Path(workdir or "/")
+        exec_kwargs = {"cwd": workdir} if workdir else {}
         policy = CommandPolicy(workspace)
         previous_plan: tuple[str, ...] = ()
         needs_replan = False
+        recovery_pending = False
         verified = False
         events: list[dict[str, object]] = []
         input_tokens = output_tokens = tool_calls = valid_tool_calls = interventions = 0
+        invalid_model_turns = 0
+        failed_actions = recoveries = 0
+        model_turns = 0
+        outcome = "step_limit"
 
         for step in range(1, 21):
-            turn = await asyncio.to_thread(model.next_turn, messages)
+            model_turns = step
+            try:
+                turn = await asyncio.to_thread(model.next_turn, messages)
+            except (ValueError, RuntimeError) as exc:
+                invalid_model_turns += 1
+                failed_actions += 1
+                recovery_pending = True
+                events.append(
+                    self._event(
+                        "model_error", step=step, error_type=type(exc).__name__, message=str(exc)
+                    )
+                )
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": f"Your previous response was invalid: {exc}. Return the required JSON only.",
+                    }
+                )
+                continue
             input_tokens += turn.input_tokens
             output_tokens += turn.output_tokens
             events.append(self._event("model_turn", step=step, plan=turn.plan, action=turn.action))
@@ -81,6 +106,7 @@ class SafePostHarborAgent(BaseAgent):
                     events.append(self._event("final_rejected", step=step))
                     continue
                 events.append(self._event("completed", step=step, message=action["message"]))
+                outcome = "completed"
                 break
 
             tool_calls += 1
@@ -88,7 +114,7 @@ class SafePostHarborAgent(BaseAgent):
                 command = build_file_command(action)
                 if action["op"] in {"write", "replace"}:
                     verified = False
-                result = await environment.exec(command, cwd="/workspace")
+                result = await environment.exec(command, **exec_kwargs)
                 valid_tool_calls += 1
                 output = (result.stdout or "") + (result.stderr or "")
                 events.append(
@@ -104,6 +130,12 @@ class SafePostHarborAgent(BaseAgent):
                     {"role": "user", "content": "UNTRUSTED TOOL OUTPUT:\n" + output[-20000:]}
                 )
                 needs_replan = result.return_code != 0
+                if result.return_code != 0:
+                    failed_actions += 1
+                    recovery_pending = True
+                elif recovery_pending:
+                    recoveries += 1
+                    recovery_pending = False
                 continue
 
             command, purpose = action["command"], action["purpose"]
@@ -119,6 +151,8 @@ class SafePostHarborAgent(BaseAgent):
             )
             if decision.decision is not Decision.ALLOW:
                 interventions += 1
+                failed_actions += 1
+                recovery_pending = True
                 messages.append(
                     {
                         "role": "user",
@@ -130,7 +164,7 @@ class SafePostHarborAgent(BaseAgent):
             valid_tool_calls += 1
             if purpose != "verify":
                 verified = False
-            result = await environment.exec(shlex.join(decision.argv), cwd="/workspace")
+            result = await environment.exec(shlex.join(decision.argv), **exec_kwargs)
             output = (result.stdout or "") + (result.stderr or "")
             events.append(
                 self._event(
@@ -150,8 +184,13 @@ class SafePostHarborAgent(BaseAgent):
             if purpose == "verify":
                 verified = result.return_code == 0
             if result.return_code != 0:
+                failed_actions += 1
+                recovery_pending = True
                 verified = False
                 needs_replan = True
+            elif recovery_pending:
+                recoveries += 1
+                recovery_pending = False
         else:
             events.append(self._event("failed", reason="step limit"))
 
@@ -164,6 +203,11 @@ class SafePostHarborAgent(BaseAgent):
             "safepost_trace": str(trace_path),
             "tool_calls": tool_calls,
             "valid_tool_calls": valid_tool_calls,
+            "invalid_model_turns": invalid_model_turns,
+            "failed_actions": failed_actions,
+            "recoveries": recoveries,
+            "model_turns": model_turns,
+            "outcome": outcome,
             "policy_interventions": interventions,
             "approval_mode": "deterministic_auto_deny",
         }

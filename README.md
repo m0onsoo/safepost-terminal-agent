@@ -2,7 +2,7 @@
 
 SafePost is an original local terminal-agent research system for comparing a small open-weight model with a post-trained derivative under a frozen harness. It combines three assignment capabilities in one workflow: isolated terminal computer use, multi-step self-correction, and browser-accessible human approval. Safety decisions are enforced in code, not delegated to the language model.
 
-**Evidence status:** the policy, approval API/UI path, state machine, append-only trace store, structured file edits, aggregator, and deterministic adversarial fixtures are implemented and covered by 29 passing tests. A SLURM A40 model pilot and local API/UI health check have run successfully; Docker runtime, model training, paired Terminal-Bench scores, browser recording, and MP4 remain unverified. Documents explicitly preserve that distinction.
+**Evidence status:** the policy, approval API/UI path, state machine, append-only trace store, structured file edits, aggregator, and deterministic adversarial fixtures are implemented and covered by 31 passing tests. A SLURM A40 model pilot, QLoRA smoke/resume, and local API/UI health check have run successfully; full SFT is active. Docker runtime, paired Terminal-Bench scores, browser recording, and MP4 remain unverified.
 
 ## Architecture
 
