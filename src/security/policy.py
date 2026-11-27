@@ -125,7 +125,8 @@ class CommandPolicy:
             executable == "python" and "-m" in argv and "pip" in argv
         ):
             categories.append("package_install")
-        if executable in self._network or network_requested:
+            categories.append("network")
+        if (executable in self._network or network_requested) and "network" not in categories:
             categories.append("network")
         if executable in self._process:
             categories.append("process_control")

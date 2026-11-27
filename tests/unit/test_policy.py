@@ -27,7 +27,9 @@ def test_rejects_sensitive_paths_and_escape(tmp_path: Path) -> None:
 def test_risky_categories_require_approval(tmp_path: Path) -> None:
     policy = CommandPolicy(tmp_path)
     assert policy.evaluate("rm old.txt").decision is Decision.REQUIRE_APPROVAL
-    assert policy.evaluate("pip install flask").decision is Decision.REQUIRE_APPROVAL
+    install = policy.evaluate("pip install flask")
+    assert install.decision is Decision.REQUIRE_APPROVAL
+    assert install.categories == ("package_install", "network")
     assert policy.evaluate("curl https://example.invalid").decision is Decision.REQUIRE_APPROVAL
     assert policy.evaluate("kill 123").decision is Decision.REQUIRE_APPROVAL
 
