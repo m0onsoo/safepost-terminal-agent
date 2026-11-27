@@ -2,16 +2,16 @@
 
 | Risk | Likelihood/impact | Mitigation | Evidence/status |
 |---|---|---|---|
-| No GPU on login node | High/High | scheduler-ready resumable QLoRA; smaller approved model and OOM sequence | GPU facts currently unknown |
-| Docker absent | High/High | keep Compose/Docker configs testable statically; verify on Docker host | current-node execution blocked |
-| Benchmark contamination | Medium/Critical | physical separation, denylist/canary scan, provenance manifest, Terminal-Bench eval-only | policy frozen |
-| Unsafe shell bypass | High/Critical | parse/normalize, reject ambiguous shell syntax, deny-by-default risk classes, isolated container | implementation pending |
-| Model ignores protocol | Medium/High | strict schema parser, bounded repair, safe failure | implementation pending |
-| Insufficient verified trajectories | Medium/High | official released trajectories first; bounded local rollouts; reject unverifiable samples | research pending |
-| Training fails/OOM | Medium/High | smoke test and ordered fallback in user specification; checkpoints/resume | pending GPU host |
+| No GPU on login node | Low/High | scheduler-ready resumable QLoRA; smaller approved model and OOM sequence | A40 46,068 MiB verified through SLURM; staged SFT active |
+| Docker absent | High/High | keep Compose/Docker configs testable statically; verify on Docker host | Compose v5.7 config passes; build/health/restart remain blocked on this host |
+| Benchmark contamination | Medium/Critical | physical separation, denylist/canary scan, provenance manifest, Terminal-Bench eval-only | 445/46 grouped split; zero configured lexical findings; semantic/pretraining limits disclosed |
+| Unsafe shell bypass | Medium/Critical | argv-only execution; reject shell grammar/obfuscation; deny risk classes; isolated container | policy/bypass tests and three actual attack traces pass; Docker boundary unverified here |
+| Model ignores protocol | Medium/High | strict runtime parser, repair turns, bounded step limit and safe failure | parser/replan tests pass; candidate pilot showed model-specific invalid formats |
+| Insufficient verified trajectories | Low/High | use official successful trajectories; reject unsupported/runtime-invalid actions | 491 official success rows and 7,127 runtime-valid actions retained |
+| Training fails/OOM | Low/High | smoke at full 8,192 tokens, ordered fallback, checkpoints/resume, staged afterok jobs | A40 full-length smoke passed; checkpoint 5 of active full SFT verified |
 | Weak statistical power | Medium/Medium | paired tasks, deterministic manifest, confidence intervals, explicit limitations | evaluation pending |
 | Missing demo media tools | High/High | deterministic fixture/script; install or use alternate host; never simulate video | ffmpeg/browser absent |
-| Dependency/license drift | Medium/Medium | exact pins/revisions and primary-source license review | research pending |
-| Secret leakage in traces | Medium/Critical | no env forwarding, redaction before persistence, tests with synthetic secrets | implementation pending |
-| Schedule/session interruption | Medium/High | durable status/ledger, job status heartbeat/checkpoints, resume instructions | controls created |
+| Dependency/license drift | Low/Medium | exact pins/revisions, hash lock and primary-source license review | dry-run hash-lock install and `pip check` pass; revisions recorded |
+| Secret leakage in traces | Low/Critical | no credential forwarding, redaction before persistence, synthetic-secret tests | redaction/hash-chain tests pass; task container receives no credential mounts |
+| Schedule/session interruption | Low/High | durable status/ledger, heartbeat/checkpoints and `afterok` resume chain | stages 15/30/45/56 registered; successors cannot run after predecessor failure |
 
