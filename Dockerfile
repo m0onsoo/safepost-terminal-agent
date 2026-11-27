@@ -5,11 +5,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends docker.io ca-ce
     && rm -rf /var/lib/apt/lists/*
 RUN groupadd --gid 10001 safepost && useradd --uid 10001 --gid 10001 --create-home safepost
 WORKDIR /opt/safepost
-COPY pyproject.toml ./
+COPY pyproject.toml requirements-app.lock ./
+RUN pip install --no-cache-dir --require-hashes -r requirements-app.lock
 COPY app ./app
 COPY src ./src
 COPY evals ./evals
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir --no-deps .
 RUN mkdir -p /data /task-workspaces && chown -R safepost:safepost /data /task-workspaces /opt/safepost
 USER 10001:10001
 EXPOSE 8080

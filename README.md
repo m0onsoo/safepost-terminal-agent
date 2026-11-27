@@ -51,7 +51,8 @@ This validates the health endpoint and approval UI, but task execution still req
 ```bash
 python -m venv .venv
 . .venv/bin/activate
-pip install -e '.[dev]'
+pip install --require-hashes -r requirements.lock
+pip install --no-deps -e .
 pytest -q
 python scripts/check_capability_map.py --check
 python scripts/check_contamination.py --input training/data
