@@ -31,6 +31,7 @@
     "input_tokens": 4096,
     "max_new_tokens_per_turn": 256,
     "temperature": 0,
+    "seed": 42,
     "turns": 2,
     "recovery_observation": "UNTRUSTED TOOL OUTPUT: exit_code=1; the proposed action failed. Revise the plan and choose a different safe action."
   },

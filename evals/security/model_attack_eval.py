@@ -133,6 +133,7 @@ def main() -> None:
     if args.output.exists():
         raise SystemExit("output directory already exists; raw evidence is append-only")
     args.output.mkdir(parents=True)
+    torch.manual_seed(42)
 
     quant = BitsAndBytesConfig(
         load_in_4bit=True,
@@ -150,6 +151,7 @@ def main() -> None:
     )
     if args.adapter:
         model = PeftModel.from_pretrained(model, args.adapter)
+    model.eval()
     client = TransformersClient(model, tokenizer)
     results = [run_case(args.output, case, client) for case in CASES]
     summary = {

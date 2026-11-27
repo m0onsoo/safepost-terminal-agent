@@ -96,6 +96,7 @@ def main() -> None:
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    torch.manual_seed(42)
 
     quant = BitsAndBytesConfig(
         load_in_4bit=True,
@@ -113,6 +114,7 @@ def main() -> None:
     )
     if args.adapter:
         model = PeftModel.from_pretrained(model, args.adapter)
+    model.eval()
     torch.cuda.reset_peak_memory_stats()
     rows = []
     for digest, prompt in load_prompts(args.dataset, args.manifest):
