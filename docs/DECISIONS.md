@@ -16,10 +16,11 @@
 
 ## ADR-002 — Stack selection
 
-- Status: accepted for implementation, 2026-11-26; model choice remains provisional pending pilot.
-- Decision: use packaged TRL `v1.17.0` + PEFT `v0.21.3` for QLoRA/SFT, a small project-owned safety/approval state machine, an OpenAI-compatible local model adapter, and Harbor `v0.25.0` with `terminal-bench/terminal-bench-cpu@4.1.0` for official evaluation. Prefer Qwen3-4B-Instruct-2507 only after the identical candidate pilot.
+- Status: accepted, 2026-11-26.
+- Decision: use packaged TRL `v1.17.0` + PEFT `v0.21.3` for QLoRA/SFT, a small project-owned safety/approval state machine, an OpenAI-compatible local model adapter, and Harbor `v0.25.0` with `terminal-bench/terminal-bench-cpu-only@4.1.0` for official evaluation. Select Qwen3-4B-Instruct-2507 revision `cdbee75f17c01a7cc42f958dc650907174af0554`.
 - Alternatives: Axolotl is capable but its current stack/configuration surface is unnecessary; Unsloth is an OOM/throughput fallback; mini-SWE-agent/SWE-agent/OpenHands cannot expose this policy transaction and UI approval lifecycle without invasive wrapping.
-- Consequences: core code is limited to differentiating orchestration, safety, traces, provenance and adapters. Exact GPU-compatible pins may change only through a recorded ADR after a smoke test.
+- Evidence: on the same three prompts and A40 BF16 configuration, Qwen3 produced 2/3 valid strict actions at 8.11 GB peak allocated VRAM. Qwen2.5-Coder-7B produced 0/3 at 15.28 GB; Phi-4-mini produced 0/3 at 7.74 GB. Qwen3 also produced a valid failure-recovery action. The three-prompt suite took 15.83, 8.86 and 15.30 seconds respectively after cached load; exact raw JSON is retained under `artifacts/model-pilots/suite-*.json`.
+- Consequences: Qwen3 is now frozen for SFT and base comparison. Core code remains limited to differentiating orchestration, safety, traces, provenance and adapters. A model switch requires a new ADR and repeat pilot.
 
 ## ADR-003 — Evaluation/data boundary
 

@@ -1,0 +1,23 @@
+{
+  "status": "TASK_SUBSET_PREREGISTERED_CONFIG_NOT_FROZEN",
+  "created_at": "2026-11-26T23:31:00-08:00",
+  "harbor_version": "0.25.0",
+  "dataset": "terminal-bench/terminal-bench-cpu-only@4.1.0",
+  "dataset_task_count": 63,
+  "all_sorted_task_ids_sha256": "4f0d432227cd88db76faa4444156b9b7f84f39d2777d685965ae31f1bb9faf8d",
+  "sampling_method": "Sort all 63 task IDs by (SHA-256 UTF-8 hex digest, task ID), take the first 10; selected before any base or tuned Terminal-Bench task execution.",
+  "task_ids": [
+    "layout-config-recreation2",
+    "biped-contact-dynamics",
+    "shadow-relay",
+    "rs-archive-clone",
+    "formal-crypto",
+    "html-js-filter",
+    "sound-change-cascade",
+    "data-anonymization",
+    "wdm-design",
+    "risk-scorer-replay"
+  ],
+  "ordered_subset_sha256": "34c7495061af16d3fea6c1fc0ea7221a5dac690532b912dcc319d165434e2b23",
+  "limitations": "This is a deterministic 10-task subset, not a full-suite or leaderboard result. Model revisions and remaining harness fields must be frozen separately after the SFT artifact exists."
+}

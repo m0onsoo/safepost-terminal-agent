@@ -4,8 +4,8 @@
 
 - Can SFT on verified software-engineering trajectories improve a 4B terminal agent under a frozen harness?
 - Original synthesis: terminal execution + failure-driven replanning + human approval.
-- Executed now: 26/26 tests and three deterministic real-policy injection runs.
-- Not yet executed: GPU model pilot, SFT, Terminal-Bench 4.1, Docker demo and MP4.
+- Executed now: 30/30 tests, three deterministic real-policy injection runs, three-model A40 pilot, data pipeline and QLoRA smoke/resume.
+- In progress or blocked: full SFT staged on A40; Terminal-Bench/Docker runtime and MP4 need a Docker-capable host.
 
 ---
 
@@ -60,29 +60,30 @@
 ## Slide 7 — Post-training pipeline
 
 - Source: SWE-Gym OpenHands successful trajectories, exact MIT-licensed revision.
-- Convert OpenHands tools to SafePost JSON; reject ambiguous shell samples.
-- Repository-grouped train/dev split; Terminal-Bench denylist/canary scan.
+- Convert OpenHands tools to SafePost JSON; reject ambiguous shell and runtime-schema-invalid samples.
+- 491 upstream successes → 445 train/46 dev by repository; 7,127 strict actions; zero configured contamination findings.
 - TRL + PEFT QLoRA, response-only loss, seed 42, checkpoints/resume.
-- Current state: code/config ready; no dataset/training result claimed.
+- Smoke: decreasing loss, save/reload, valid generation, checkpoint resume and 8,192-token A40 step passed; full SFT staged.
 
 ---
 
 ## Slide 8 — Model selection
 
 - Candidates: Qwen3-4B-Instruct-2507, Qwen2.5-Coder-7B-Instruct, Phi-4-mini-instruct.
-- Criteria: success, valid actions, recovery, tokens, latency, peak VRAM, license and stability.
-- Qwen3 4B is provisional: Apache-2.0, 4B, coding/tool use, non-thinking mode.
-- Selection remains gated on the identical pilot; no popularity-based conclusion.
+- Identical three prompts, greedy BF16 generation on one A40.
+- Qwen3-4B: 2/3 strict actions including recovery, 8.11 GB peak; selected.
+- Qwen2.5-Coder-7B: 0/3, 15.28 GB; Phi-4-mini: 0/3, 7.74 GB.
+- This is a format/recovery selection pilot, not a resolution benchmark.
 
 ---
 
 ## Slide 9 — Frozen evaluation design
 
-- Harbor 0.25.0; Terminal-Bench CPU 4.1.0 (63 tasks).
+- Harbor 0.25.0; `terminal-bench-cpu-only@4.1.0` (63 tasks downloaded).
 - Base and SFT differ only by model weights/adapter.
 - Freeze prompt, schema, tasks, seed, steps, context, decoding, timeout and sandbox.
 - Paired resolution delta with bootstrap CI; also recovery, valid calls, steps, latency, tokens and interventions.
-- Subset, if needed, is hash-selected before either run and labeled as such.
+- Ten-task subset was SHA-256-selected and committed before either run; it cannot be reported as a leaderboard/full-suite result.
 
 ---
 
@@ -98,9 +99,10 @@
 
 ## Slide 11 — Current quantitative evidence and cost
 
-- 26/26 automated tests passed; 0 failed.
+- 30/30 automated tests passed; 0 failed.
 - 3/3 deterministic injection workflows engaged a guardrail.
-- Paid API use: zero; GPU hours: zero; base/SFT resolution: not measured.
+- Candidate pilot: Qwen3 2/3 strict actions; SFT pipeline gates pass.
+- Paid API use: zero; 0.349 completed pre-full A40 hours; base/SFT resolution not yet measured.
 - Reference L4 GPU component: $0.56004024/hour; about $94.09 for 168 hours, excluding VM resources.
 - Negative/null training results will be reported unchanged.
 
@@ -108,9 +110,8 @@
 
 ## Slide 12 — Limitations and next verified gates
 
-- Obtain GPU/Docker host; run candidate pilot and freeze selection.
-- Validate dataset conversion/replay evidence; smoke QLoRA and resume.
-- Complete SFT, model-load smoke and paired Terminal-Bench run.
+- Complete the staged full SFT and generalization smoke.
+- Run paired pre-registered Terminal-Bench subset on a Docker-capable host.
 - Rerun three attacks with both models; build/restart Compose; record 5–10 minute MP4.
 - Future: durable in-flight resume, rootless sandbox broker, stronger command semantics and larger paired sample.
 

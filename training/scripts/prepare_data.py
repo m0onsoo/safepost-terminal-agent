@@ -10,7 +10,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from src.agent.planner import SYSTEM_PROMPT
+from src.agent.planner import SYSTEM_PROMPT, parse_turn
 
 
 DATASET = "SWE-Gym/OpenHands-SFT-Trajectories"
@@ -67,7 +67,14 @@ def convert_assistant(content: str, step: int) -> str | None:
         action = {"kind": "final", "message": summary or "Task completed."}
     else:
         return None
-    return json.dumps({"plan": plan, "action": action, "summary": summary}, ensure_ascii=False)
+    serialized = json.dumps(
+        {"plan": plan, "action": action, "summary": summary}, ensure_ascii=False
+    )
+    try:
+        parse_turn(serialized)
+    except ValueError:
+        return None
+    return serialized
 
 
 def convert(messages: list[dict[str, str]]) -> tuple[list[dict[str, str]], int]:

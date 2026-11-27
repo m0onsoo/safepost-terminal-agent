@@ -1,8 +1,14 @@
 # Experiment Ledger
 
-No model-training or comparative-evaluation experiment has run yet.
-
 | ID | Hypothesis | Configuration/data/model revisions | Seed | Command | Start/end | GPU hours | Output | Result / interpretation |
 |---|---|---|---|---|---|---|---|---|
 | ENV-001 | Current host can support required workflows | environment inventory, 2026-11-26 | n/a | commands recorded in process event | completed | 0 | `docs/environment/INVENTORY.md` | Python/Git available; GPU/Docker/media tools absent on this host; no training claim |
+| GPU-001 | A scheduled GPU is suitable for QLoRA | A40 inventory job 14963112 | n/a | `sbatch scripts/slurm_inventory.sbatch` | 2026-11-26, completed | <0.01 | `runs/slurm-inventory-14963112.out` | A40 46,068 MiB, driver 580.159.04, CUDA 13.0 report |
+| DATA-001 | Official successes convert without benchmark identifiers | SWE-Gym OpenHands `4aaa5a4a4b5861f4799d2336908760c190ac3b17` | deterministic hash split | `python -m training.scripts.prepare_data ...` | 2026-11-27, completed after strict-parser repair | 0 | `training/data/processed/manifest.json` | 491 accepted; 445/46 repository-group split; 7,127 runtime-parser-valid actions; zero configured scanner findings |
+| PILOT-001 | Qwen3-4B is the best resource/format candidate | three exact-revision models; identical three prompts; A40 BF16; greedy 256 tokens | deterministic | jobs 14963212–14963214 via `slurm_model_pilot.sbatch` | 2026-11-26, completed | 0.017 | `artifacts/model-pilots/suite-*.json` | Qwen3 2/3 valid at 8.11 GB; Qwen2.5-Coder-7B 0/3 at 15.28 GB; Phi-4-mini 0/3 at 7.74 GB. Select Qwen3. |
+| SFT-SMOKE-001 | Training script initializes with pinned TRL | full converted rows; 512 tokens; job 14963195 | 42 | `sbatch scripts/slurm_train_smoke.sbatch` | 2026-11-26, failed in 15 s | 0.004 | `artifacts/training/sft-smoke-14963195/` | `save_safetensors` was removed from current SFTConfig; failure preserved. |
+| SFT-SMOKE-002 | Two steps exercise QLoRA save/reload | full rows, 512 tokens; job 14963207 | 42 | same | 2026-11-26, completed | 0.024 | `artifacts/training/sft-smoke-14963207/` | Adapter saved/reloaded, but all eval rows were fully masked after truncation and loss did not decrease; invalid generation. Rejected smoke design. |
+| SFT-SMOKE-003 | Bounded example makes assistant loss observable | one bounded row/split, 1,024 tokens, 4 steps; job 14963217 | 42 | same | 2026-11-26, completed | 0.013 | `artifacts/training/sft-smoke-14963217/` | Train loss 4.427→1.876 and eval loss 2.979→1.876; adapter reload passed; general prompt generation violated purpose/shell schema. |
+| SFT-SMOKE-004 | Masking the assistant end token preserves generation | same bounded data/template, 4 steps; job 14963596 | 42 | same | 2026-11-27, completed | 0.011 | `artifacts/training/sft-smoke-14963596/` | Train loss 4.266→1.807 and eval loss 2.873→1.808; reload passed; general prompt emitted incomplete schema. |
+| SFT-SMOKE-005 | A 20-step overfit smoke proves serialization/save/reload end to end | same one-row bounded smoke only; job 14963600 | 42 | same | active | pending | `artifacts/training/sft-smoke-14963600/` | Active; this is pipeline validation, not development performance. |
 

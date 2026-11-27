@@ -8,7 +8,7 @@
     {"label": "sft", "id": "local/final_adapter", "revision": null}
   ],
   "harbor_version": "0.25.0",
-  "dataset": "terminal-bench/terminal-bench-cpu@4.1.0",
+  "dataset": "terminal-bench/terminal-bench-cpu-only@4.1.0",
   "task_ids": [],
   "sampling_method": "full 63-task CPU suite if feasible; otherwise deterministic SHA-256 ordering and first N, frozen before any model run",
   "attempts": 1,

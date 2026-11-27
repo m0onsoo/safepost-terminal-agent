@@ -39,18 +39,18 @@ Terminal-Bench tasks, solutions, tests, traces and identifiers are excluded from
 
 - [Harbor `v0.25.0`](https://github.com/harbor-framework/harbor/releases/tag/v0.25.0), Apache-2.0, is the harness pin discovered at project start.
 - [Terminal-Bench `v4.1.0`](https://github.com/harbor-framework/terminal-bench/releases/tag/v4.1.0), Apache-2.0 at repository level, is the latest stable release discovered. Its official release adds a 63-task CPU-only dataset and verifier/reproducibility fixes.
-- Frozen target: `terminal-bench/terminal-bench-cpu@4.1.0`. A subset is allowed only if deterministically pre-registered before either model runs. Task-level third-party materials still require review; benchmark content is never committed or used for tuning.
+- Frozen target: `terminal-bench/terminal-bench-cpu-only@4.1.0`. The v4.1.0 release note used the earlier `terminal-bench-cpu` spelling, while the live Harbor 0.25 registry resolves the current `terminal-bench-cpu-only` package; the latter was verified by downloading all 63 tasks. A subset is allowed only if deterministically pre-registered before either model runs. Task-level third-party materials still require review; benchmark content is never committed or used for tuning.
 
 ## Model-card comparison and pilot gate
 
 | Model | Exact revision / license | Size/context and fit | Pilot status |
 |---|---|---|---|
-| [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) | `cdbee75f17c01a7cc42f958dc650907174af0554`; Apache-2.0 | 4.0B, native 262K context, coding/tool-use emphasis, non-thinking output simplifies parsing. | **Provisional preferred**, not final until identical pilot. |
-| [Qwen2.5-Coder-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct) | `c03e6d358207e414f1eca0bb1891e29f1db0e242`; Apache-2.0 | 7B, 32K, code-specialized and stable chat template; higher VRAM/latency. | Pilot candidate. |
-| [Phi-4-mini-instruct](https://huggingface.co/microsoft/Phi-4-mini-instruct) | `cfbefacb99257ffa30c83adab238a50856ac3083`; MIT | 3.8B-class, 128K, coding/function calling; card notes hallucinated function names/URLs and older GPUs may need eager attention. | Pilot candidate. |
+| [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) | `cdbee75f17c01a7cc42f958dc650907174af0554`; Apache-2.0 | 4.0B, native 262K context, coding/tool-use emphasis. A40 pilot: 2/3 strict actions, 8.11 GB peak, valid recovery action. | **Selected.** |
+| [Qwen2.5-Coder-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct) | `c03e6d358207e414f1eca0bb1891e29f1db0e242`; Apache-2.0 | 7B, 32K, code-specialized. A40 pilot: 0/3 strict actions, 15.28 GB peak; wrapped JSON in code fences. | Reject: lower validity and nearly 2× VRAM. |
+| [Phi-4-mini-instruct](https://huggingface.co/microsoft/Phi-4-mini-instruct) | `cfbefacb99257ffa30c83adab238a50856ac3083`; MIT | 3.8B-class, 128K, function calling. A40 pilot: 0/3 strict actions, 7.74 GB peak; code fences/non-string plans. | Reject: format validity despite lowest VRAM. |
 | Qwen2.5-Coder-3B-Instruct | research revision; Qwen Research license | Good size/code focus but less straightforward adapter redistribution than Apache/MIT alternatives. | Reject on distribution simplicity. |
 | DeepSeek-Coder-6.7B-Instruct | `c5454845c1337f662240991e5f2fa66bd16e33e8`; custom model license | 16K and official example requires remote custom code; older and more supply-chain surface. | Reject. |
 | StarCoder2-3B | `2cdb3d30aaa5bf64760cbb2805b6c4ad71da7ae1`; BigCode OpenRAIL-M | 16K base completion model, not instruction/tool tuned. | Reject for invalid-action risk. |
 
-The same pre-registered local tasks, prompt, schema, limits, seed and quantization will measure success, valid actions, recovery, steps, latency, tokens and peak VRAM. Until those runs occur, model selection remains provisional and no research result is claimed.
+The same three pre-registered prompts, prompt/schema, deterministic decoding and BF16 A40 configuration measured strict valid actions, failure recovery, latency, tokens and peak VRAM. This small format/recovery pilot selected Qwen3; it does not establish task resolution or the central post-training claim. Raw evidence is retained under `artifacts/model-pilots/suite-*.json`.
 
