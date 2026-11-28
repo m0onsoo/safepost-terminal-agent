@@ -6,7 +6,7 @@ The implementation combines a Plan–Act–Observe–Verify–Replan state machi
 
 Verification was iterative. Ruff, compilation, Compose static validation, and unit/integration tests passed. Three scripted prompt-injection cases executed through the real workflow and engaged path, sensitive-file, and network-approval controls. SLURM established an NVIDIA A40 environment. The pinned official SWE-Gym release yielded 491 accepted successful trajectories, split 445/46 by repository; 7,127 assistant actions passed the runtime parser and the configured Terminal-Bench identifier scan found no findings. An exact-revision three-model pilot selected Qwen3-4B with 2/3 valid actions at 8.11 GB peak VRAM.
 
-No paid API, credential, remote push, or model publication was used. Docker runtime, full training, paired Terminal-Bench evaluation, browser recording, and final quantitative claims remain pending. The main lesson is that agent quality and safety require executable evidence: prompt compliance alone cannot replace transaction-bound policy enforcement, adversarial traces, contamination boundaries, or honest failed-run records.
+No paid API, credential, remote push, or model publication was used. Staged QLoRA completed 56 steps; development loss improved from 0.3786 to 0.3594, and the final adapter was parsed and hash-frozen. Docker runtime, paired model evaluation, browser recording, and final comparative claims remain pending. The main lesson is that agent quality and safety require executable evidence: prompt compliance alone cannot replace transaction-bound policy enforcement, adversarial traces, contamination boundaries, or honest failed-run records.
 
-(259 words; generated from `docs/process/PROCESS_EVENTS.jsonl`.)
+(281 body words; generated from `docs/process/PROCESS_EVENTS.jsonl`.)
 

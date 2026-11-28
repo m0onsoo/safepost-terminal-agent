@@ -2,7 +2,7 @@
 
 SafePost is an original local terminal-agent research system for comparing a small open-weight model with a post-trained derivative under a frozen harness. It combines three assignment capabilities in one workflow: isolated terminal computer use, multi-step self-correction, and browser-accessible human approval. Safety decisions are enforced in code, not delegated to the language model.
 
-**Evidence status:** the policy, approval API/UI path, state machine, append-only trace store, structured file edits, aggregator, and deterministic adversarial fixtures are implemented and covered by 35 passing tests. A SLURM A40 model pilot, QLoRA smoke/resume, and local API/UI health check have run successfully; full SFT is active. Docker runtime, paired Terminal-Bench scores, browser recording, and MP4 remain unverified.
+**Evidence status:** the policy, approval API/UI path, state machine, append-only trace store, structured file edits, aggregator, and deterministic adversarial fixtures are implemented and tested. Full 56-step QLoRA completed: held-out loss improved from 0.3786 at step 28 to 0.3594 at step 56, and the final adapter parsed successfully. Paired behavior runs are frozen but not yet executed. Docker runtime, paired Terminal-Bench scores, browser recording, and MP4 remain unverified.
 
 ## Architecture
 
@@ -77,7 +77,7 @@ python scripts/check_contamination.py --input training/data/processed --report a
 python -m training.scripts.train_sft --config training/configs/sft.yaml --output-dir runs/sft-$(date -u +%Y%m%dT%H%M%SZ)
 ```
 
-Run a limited smoke configuration before full SFT and verify decreasing loss, save/reload, valid action generation, disk estimate, and resume. Use `--resume-from-checkpoint` with the latest valid checkpoint; do not silently restart. `docs/DATA_CONTAMINATION_STATEMENT.md` states what the checks do and do not prove.
+The completed full run used fixed stages 15/30/45/56 and resumed optimizer, scheduler, and RNG state. It reached 2.075 epochs; held-out loss improved from 0.3786 to 0.3594. The rank-16 final adapter contains 504 tensors (132,187,888 bytes), SHA-256 `84e111887733f1013c0146fcd5853405b47b46bffe9418e2a999499c228e1a31`. Use `--resume-from-checkpoint` with the latest valid checkpoint; do not silently restart. `docs/DATA_CONTAMINATION_STATEMENT.md` states what the checks do and do not prove.
 
 ## Evaluation
 
