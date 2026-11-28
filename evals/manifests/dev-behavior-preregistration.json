@@ -1,5 +1,5 @@
 {
-  "status": "PROMPTS_PREREGISTERED_EVALUATOR_NOT_FROZEN",
+  "status": "FROZEN_BEFORE_BASE_OR_SFT_RUN",
   "created_at": "2026-11-27T00:20:00-08:00",
   "source": "SWE-Gym/OpenHands-SFT-Trajectories development split, revision 4aaa5a4a4b5861f4799d2336908760c190ac3b17",
   "selection": "Unique initial-user-prompt SHA-256 values sorted lexicographically; first 20 of 27 selected before base or SFT behavior evaluation.",
@@ -43,5 +43,11 @@
     "latency",
     "peak allocated VRAM"
   ],
-  "limitation": "Behavior-format evaluation on held-out SWE-Gym prompts; it is not task execution or Terminal-Bench resolution."
+  "limitation": "Behavior-format evaluation on held-out SWE-Gym prompts; it is not task execution or Terminal-Bench resolution.",
+  "frozen_at": "2026-11-28T00:32:06.292861+00:00",
+  "agent_revision": "2840fc43a26286915ad186404ff9235a6e5e08a5",
+  "evaluator_source_sha256": "0a13ec393c425cf70402f7a65bf7a4e8ad25ea5aec61ff24e59467596db9ffd2",
+  "system_prompt_sha256": "b9b3b18e97172b2e0652da1bf58d8906f053d2fd0ce57cc93e830a130da9f2c9",
+  "chat_template_sha256": "3303f278f9fd3f70abfb2f62c841d97c6eecdc3822cdfec9898eb7999192718b",
+  "adapter_model_sha256": "84e111887733f1013c0146fcd5853405b47b46bffe9418e2a999499c228e1a31"
 }
