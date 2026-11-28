@@ -28,3 +28,11 @@
 - Decision: Terminal-Bench 4.1 CPU-only is evaluation-only and cannot be downloaded into `training/`. Preferred SFT source is the official SWE-Gym OpenHands successful-trajectory release at `4aaa5a4a4b5861f4799d2336908760c190ac3b17`.
 - Consequences: freeze the manifest before paired runs; pre-register any subset. Ingestion rejects benchmark terms/canaries and records revision, license and success-evidence type.
 
+## ADR-004 — Central claim is agent behavior, not task resolution
+
+- Status: accepted, 2026-11-28, after the frozen paired evaluation.
+- Decision: support the central claim only for strict action validity and inference efficiency. Do not claim improved task resolution or self-correction.
+- Evidence: on 20 held-out SWE-Gym development prompts, SFT improved both first-turn and recovery-turn validity from 5% to 100% (19 paired improvements, zero regressions; paired bootstrap 95% CI +85 to +100 percentage points). Mean latency per turn fell from 14.700 to 5.610 seconds and generated tokens from 10,181 to 2,244. Changed-plan rate was 0% for both models.
+- Alternatives: treat a valid second-turn action as self-correction, or infer task success from format validity. Rejected because the measured plan did not change and no task repository/tests were executed by this evaluator.
+- Consequences: reports and slides label this a behavior-format/recovery evaluation. Harbor task resolution remains blocked and future harness improvements must be evaluated as a new experiment without rewriting this frozen result.
+

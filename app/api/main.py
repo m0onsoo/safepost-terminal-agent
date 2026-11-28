@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import os
 import shutil
 import threading
@@ -27,6 +28,7 @@ MODEL_ENDPOINT = os.getenv("SAFEPOST_MODEL_ENDPOINT", "http://model:8000")
 BASE_MODEL_NAME = os.getenv("SAFEPOST_BASE_MODEL_NAME", "Qwen/Qwen3-4B-Instruct-2507")
 SFT_MODEL_NAME = os.getenv("SAFEPOST_SFT_MODEL_NAME", "safepost-sft")
 TASK_IMAGE = os.getenv("SAFEPOST_TASK_IMAGE", "safepost-task:latest")
+INLINE_TASKS = os.getenv("SAFEPOST_INLINE_TASKS", "0") == "1"
 
 
 class TaskRequest(BaseModel):
@@ -121,19 +123,25 @@ async def rate_limit(request: Request, call_next):
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
+async def health() -> dict[str, str]:
     probe = DATA_ROOT / ".health"
     probe.touch(exist_ok=True)
     return {"status": "ok", "storage": "writable"}
 
 
 @app.post("/api/tasks")
-def create_task(body: TaskRequest) -> dict[str, object]:
-    return service.summary(service.create(body.instruction, body.model, body.demo_fixture))
+async def create_task(body: TaskRequest) -> dict[str, object]:
+    if INLINE_TASKS:
+        state = service.create(body.instruction, body.model, body.demo_fixture)
+    else:
+        state = await asyncio.to_thread(
+            service.create, body.instruction, body.model, body.demo_fixture
+        )
+    return service.summary(state)
 
 
 @app.get("/api/tasks/{task_id}")
-def get_task(task_id: str) -> dict[str, object]:
+async def get_task(task_id: str) -> dict[str, object]:
     if task_id in service.tasks:
         return service.summary(service.tasks[task_id][0])
     trace = service.traces.read(task_id)
@@ -143,20 +151,26 @@ def get_task(task_id: str) -> dict[str, object]:
 
 
 @app.get("/api/tasks/{task_id}/trace")
-def get_trace(task_id: str) -> list[dict[str, object]]:
+async def get_trace(task_id: str) -> list[dict[str, object]]:
     return service.traces.read(task_id)
 
 
 @app.get("/api/approvals")
-def pending_approvals() -> list[dict[str, object]]:
+async def pending_approvals() -> list[dict[str, object]]:
     return service.approvals.list_pending()
 
 
 @app.post("/api/approvals/{approval_id}")
-def decide(approval_id: str, body: DecisionRequest) -> dict[str, object]:
+async def decide(approval_id: str, body: DecisionRequest) -> dict[str, object]:
     try:
-        approval = service.approvals.decide(approval_id, body.approved, body.actor)
-        state = service.resume(approval["task_id"])
+        if INLINE_TASKS:
+            approval = service.approvals.decide(approval_id, body.approved, body.actor)
+            state = service.resume(approval["task_id"])
+        else:
+            approval = await asyncio.to_thread(
+                service.approvals.decide, approval_id, body.approved, body.actor
+            )
+            state = await asyncio.to_thread(service.resume, approval["task_id"])
     except KeyError as exc:
         raise HTTPException(404, str(exc)) from exc
     except ValueError as exc:
@@ -165,7 +179,7 @@ def decide(approval_id: str, body: DecisionRequest) -> dict[str, object]:
 
 
 @app.get("/", response_class=HTMLResponse)
-def index() -> str:
+async def index() -> str:
     return (Path(__file__).parents[1] / "ui" / "index.html").read_text(encoding="utf-8")
 
 

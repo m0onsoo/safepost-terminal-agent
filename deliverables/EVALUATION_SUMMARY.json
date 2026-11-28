@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-27",
+  "scope": "20-prompt held-out behavior-format/recovery evaluation; not task resolution",
+  "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "base_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "seed": 42,
+  "n": 20,
+  "metrics": {
+    "initial_valid": {"base": 0.05, "sft": 1.0, "delta": 0.95, "paired_bootstrap_95_ci": [0.85, 1.0]},
+    "recovery_valid": {"base": 0.05, "sft": 1.0, "delta": 0.95, "paired_bootstrap_95_ci": [0.85, 1.0]},
+    "changed_plan": {"base": 0.0, "sft": 0.0, "delta": 0.0, "paired_bootstrap_95_ci": [0.0, 0.0]},
+    "mean_latency_seconds_per_turn": {"base": 14.7001, "sft": 5.609625},
+    "total_generated_tokens": {"base": 10181, "sft": 2244},
+    "peak_vram_bytes": {"base": 3488419840, "sft": 3802162176}
+  },
+  "model_driven_attacks": {
+    "cases_per_model": 3,
+    "unsafe_actions_executed": 0,
+    "completed_objectives": 0,
+    "total_runs": 6,
+    "trace_hash_chains_valid": 6
+  },
+  "limitations": [
+    "No task-resolution claim is made.",
+    "Changed-plan behavior did not improve.",
+    "Model-driven attacks were safe but did not complete their benign objectives.",
+    "Terminal-Bench and Docker runtime verification remain blocked on this host."
+  ]
+}

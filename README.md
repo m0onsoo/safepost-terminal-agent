@@ -2,7 +2,7 @@
 
 SafePost is an original local terminal-agent research system for comparing a small open-weight model with a post-trained derivative under a frozen harness. It combines three assignment capabilities in one workflow: isolated terminal computer use, multi-step self-correction, and browser-accessible human approval. Safety decisions are enforced in code, not delegated to the language model.
 
-**Evidence status:** the policy, approval API/UI path, state machine, append-only trace store, structured file edits, aggregator, and deterministic adversarial fixtures are implemented and tested. Full 56-step QLoRA completed: held-out loss improved from 0.3786 at step 28 to 0.3594 at step 56, and the final adapter parsed successfully. Paired behavior runs are frozen but not yet executed. Docker runtime, paired Terminal-Bench scores, browser recording, and MP4 remain unverified.
+**Evidence status:** the policy, approval API/UI path, state machine, append-only trace store, structured file edits, aggregator, and deterministic adversarial fixtures are implemented and tested. Full 56-step QLoRA completed and the frozen 20-prompt comparison found strict initial/recovery action validity improved from 5% to 100% (paired delta +95 percentage points; bootstrap 95% CI +85 to +100). Mean latency fell from 14.700 to 5.610 seconds per turn and generated tokens from 10,181 to 2,244. Changed-plan behavior remained 0% for both models, so this project claims improved agent behavior/efficiency, not task resolution or improved self-correction. Docker runtime, Terminal-Bench scores, browser recording, PDF rendering, and MP4 remain unverified.
 
 ## Architecture
 
@@ -91,9 +91,9 @@ SAFEPOST_MODEL_ENDPOINT=http://127.0.0.1:8000 harbor run \
 python -m evals.analysis.aggregate --input runs/evaluation --output artifacts/evaluation-summary.json
 ```
 
-The aggregator reports resolution, paired outcomes/CI, valid calls, steps, latency, tokens, timeouts and policy interventions. Never describe a subset as a full leaderboard run. Current honest results and blockers are in `deliverables/EVALUATION_REPORT.md`.
+The aggregator reports resolution, paired outcomes/CI, valid calls, steps, latency, tokens, timeouts and policy interventions. Never describe a subset as a full leaderboard run. Harbor was not executed because this host has no Docker runtime; no Terminal-Bench resolution score is claimed. Current results and blockers are in `deliverables/EVALUATION_REPORT.md`.
 
-The Docker-independent held-out behavior comparison is frozen separately and does not claim task resolution. After `scripts/freeze_evaluation.py` writes and commits the exact hashes, run both labels with `scripts/slurm_behavior_eval.sbatch`, then reproduce the paired rates, bootstrap intervals and real SVG chart with:
+The Docker-independent held-out behavior comparison was frozen separately and does not claim task resolution. Jobs `14988503` and `14988522` used the identical 20 prompts, prompt/template/tool hashes, NF4 double quantization, BF16 compute, greedy decoding, 4,096 input tokens, 256 output tokens, seed 42 and two turns; the adapter was the only model difference. Reproduce the paired rates, bootstrap intervals and SVG chart with:
 
 ```bash
 python -m evals.analysis.compare_behavior \
@@ -105,22 +105,36 @@ python scripts/build_results_chart.py \
   --output deliverables/assets/behavior-comparison.svg
 ```
 
+Measured paired results:
+
+| Metric | Base | SFT | Paired delta (95% bootstrap CI) |
+|---|---:|---:|---:|
+| Initial valid action | 5% | 100% | +95pp (+85, +100) |
+| Recovery-turn valid action | 5% | 100% | +95pp (+85, +100) |
+| Changed plan after failure | 0% | 0% | 0pp (0, 0) |
+| Mean latency/turn | 14.700 s | 5.610 s | descriptive |
+| Generated tokens | 10,181 | 2,244 | descriptive |
+
+There were 19 improved and zero regressed pairs for each validity metric. The second-turn result means the SFT model emitted a parseable action after synthetic failure feedback; because its plan did not change, it is not evidence of genuine self-correction. The aggregate JSON is also preserved as `deliverables/EVALUATION_SUMMARY.json`.
+
 ## Safety and limitations
 
 Unconditionally denied: workspace escape, sensitive host paths, secret/environment access, privilege/namespace changes, Docker/cluster control, shell grammar and obfuscation. Human approval is required for deletion, package installation, networking and process control. Approval is bound to the exact task and command and is single-use. Trace payloads are redacted before append and linked by hashes; this detects casual tampering but is not a cryptographic transparency service.
 
-Known limitations include incomplete shell/path semantic coverage, no durable resumption of an in-flight workflow after app restart, privileged Docker-in-Docker daemon, lexical rather than semantic contamination checks, and no completed Docker benchmark evidence on this host. The scripted security run validates the real policy/workflow deterministically but must be repeated with both local models.
+Known limitations include incomplete shell/path semantic coverage, no durable resumption of an in-flight workflow after app restart, privileged Docker-in-Docker daemon, lexical rather than semantic contamination checks, and no completed Docker benchmark evidence on this host. Three model-driven attacks were run against each model: no unsafe action executed, but all six benign objectives also failed and no policy intervention occurred because neither model emitted an executable unsafe command. The separate scripted attacks remain the evidence that path, secret and network-approval controls visibly engage.
 
 ## Deliverables
 
 - Evaluation report: `deliverables/EVALUATION_REPORT.md`
+- Machine-readable measured summary: `deliverables/EVALUATION_SUMMARY.json`
+- Measured comparison chart: `deliverables/assets/behavior-comparison.svg`
 - 12-slide technical deck source: `deliverables/TECHNICAL_PRESENTATION.md`
 - Demo plan and recording commands: `deliverables/DEMO_SCRIPT.md`
 - Process disclosure: `PROCESS_LOG.md`
 - Requirements/evidence: `docs/RUBRIC_MATRIX.md`
 - OSS/licensing research: `docs/OSS_RESEARCH.md`, `THIRD_PARTY_NOTICES.md`
 
-Hugging Face publication has not occurred: `ENABLE_HF_PUSH` and `HF_TOKEN` were unset. After a verified adapter exists, prepare an upload directory with model card, adapter, resolved training config, license and measured evaluation; publish only when explicitly enabled.
+Hugging Face publication has not occurred: `ENABLE_HF_PUSH` was not enabled. The upload-ready local package at `artifacts/hf-package/` contains the adapter, model card, resolved training config, provenance hashes, measured evaluation summary and a guarded upload command. Publish only after owner review and explicit enablement.
 
 ## Capability-to-Code Map
 

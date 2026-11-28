@@ -4,7 +4,9 @@ import argparse
 from pathlib import Path
 
 from pptx import Presentation
+from pptx.chart.data import ChartData
 from pptx.dml.color import RGBColor
+from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
 
@@ -38,8 +40,10 @@ def build(source: Path, output: Path) -> None:
         p.font.size = Pt(27)
         p.font.bold = True
         p.font.color.rgb = RGBColor(230, 237, 243)
+        has_results_chart = "Paired behavior results" in heading
+        body_width = 5.9 if has_results_chart else 11.2
         body = slide.shapes.add_textbox(
-            Inches(1.0), Inches(1.7), Inches(11.2), Inches(4.9)
+            Inches(1.0), Inches(1.7), Inches(body_width), Inches(4.9)
         ).text_frame
         body.clear()
         for i, item in enumerate(bullets):
@@ -49,6 +53,30 @@ def build(source: Path, output: Path) -> None:
             p.font.color.rgb = RGBColor(205, 214, 223)
             p.space_after = Pt(15)
             p.level = 0
+        if has_results_chart:
+            # Frozen values from deliverables/EVALUATION_SUMMARY.json. This
+            # project-specific chart is regenerated only after paired evidence exists.
+            data = ChartData()
+            data.categories = ["Initial valid", "Recovery valid", "Changed plan"]
+            data.add_series("Base", (5, 5, 0))
+            data.add_series("SFT", (100, 100, 0))
+            chart = slide.shapes.add_chart(
+                XL_CHART_TYPE.COLUMN_CLUSTERED,
+                Inches(7.15),
+                Inches(1.75),
+                Inches(5.55),
+                Inches(4.65),
+                data,
+            ).chart
+            chart.has_legend = True
+            chart.legend.position = XL_LEGEND_POSITION.BOTTOM
+            chart.legend.include_in_layout = False
+            chart.value_axis.minimum_scale = 0
+            chart.value_axis.maximum_scale = 100
+            chart.value_axis.major_unit = 20
+            chart.value_axis.has_major_gridlines = True
+            chart.has_title = True
+            chart.chart_title.text_frame.text = "Frozen paired rates (%)"
         foot = slide.shapes.add_textbox(
             Inches(11.8), Inches(6.95), Inches(0.8), Inches(0.3)
         ).text_frame.paragraphs[0]

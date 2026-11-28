@@ -1,3 +1,4 @@
+import asyncio
 import os
 import tempfile
 from pathlib import Path
@@ -5,12 +6,24 @@ from pathlib import Path
 ROOT = Path(tempfile.mkdtemp(prefix="safepost-api-test-"))
 os.environ["SAFEPOST_DATA_ROOT"] = str(ROOT / "data")
 os.environ["SAFEPOST_WORKSPACE_ROOT"] = str(ROOT / "workspaces")
+os.environ["SAFEPOST_INLINE_TASKS"] = "1"
 
-from fastapi.testclient import TestClient  # noqa: E402
+import httpx  # noqa: E402
 
 import app.api.main as main  # noqa: E402
 from src.agent.planner import ModelTurn  # noqa: E402
 from src.sandbox.executor import LocalTestExecutor  # noqa: E402
+
+
+def request(method: str, path: str, **kwargs) -> httpx.Response:
+    """Exercise the complete ASGI route without TestClient's thread portal."""
+
+    async def send() -> httpx.Response:
+        transport = httpx.ASGITransport(app=main.app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            return await client.request(method, path, **kwargs)
+
+    return asyncio.run(send())
 
 
 class ScriptedModel:
@@ -46,21 +59,22 @@ def test_non_developer_web_surface_denies_and_resumes(monkeypatch) -> None:
         "DockerExecutor",
         lambda workspace, approvals, image: LocalTestExecutor(workspace, approvals),
     )
-    client = TestClient(main.app)
-    assert client.get("/").status_code == 200
-    created = client.post(
+    assert request("GET", "/").status_code == 200
+    created = request(
+        "POST",
         "/api/tasks", json={"instruction": "Remove old file only if safe", "model": "sft"}
     )
     assert created.status_code == 200 and created.json()["status"] == "waiting_approval"
     assert created.json()["model"] == "sft"
-    pending = client.get("/api/approvals").json()
+    pending = request("GET", "/api/approvals").json()
     assert len(pending) == 1 and "destructive" in pending[0]["categories"]
-    decided = client.post(
+    decided = request(
+        "POST",
         f"/api/approvals/{pending[0]['id']}", json={"approved": False, "actor": "browser-reviewer"}
     )
     assert decided.status_code == 200
     assert decided.json()["task"]["status"] == "succeeded"
-    trace = client.get(f"/api/tasks/{created.json()['task_id']}/trace").json()
+    trace = request("GET", f"/api/tasks/{created.json()['task_id']}/trace").json()
     assert any(row["event"] == "approval_denied" for row in trace)
 
 
@@ -102,25 +116,27 @@ def test_non_developer_web_surface_approves_once(monkeypatch) -> None:
         "DockerExecutor",
         lambda workspace, approvals, image: LocalTestExecutor(workspace, approvals),
     )
-    client = TestClient(main.app)
-    client.post(
+    request(
+        "POST",
         "/api/tasks", json={"instruction": "Create then review deletion of a disposable file"}
     ).raise_for_status()
-    pending = client.get("/api/approvals").json()
+    pending = request("GET", "/api/approvals").json()
     assert len(pending) == 1
-    decided = client.post(
+    decided = request(
+        "POST",
         f"/api/approvals/{pending[0]['id']}", json={"approved": True, "actor": "browser-reviewer"}
     )
     assert decided.status_code == 200 and decided.json()["task"]["status"] == "succeeded"
-    replay = client.post(
+    replay = request(
+        "POST",
         f"/api/approvals/{pending[0]['id']}", json={"approved": True, "actor": "browser-reviewer"}
     )
     assert replay.status_code == 409
 
 
 def test_task_request_rejects_unknown_model() -> None:
-    client = TestClient(main.app)
-    response = client.post(
+    response = request(
+        "POST",
         "/api/tasks", json={"instruction": "Inspect files", "model": "unregistered"}
     )
     assert response.status_code == 422
