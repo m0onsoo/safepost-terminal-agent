@@ -25,6 +25,8 @@ from src.storage.traces import TraceStore
 DATA_ROOT = Path(os.getenv("SAFEPOST_DATA_ROOT", "/data")).resolve()
 WORKSPACE_ROOT = Path(os.getenv("SAFEPOST_WORKSPACE_ROOT", "/task-workspaces")).resolve()
 MODEL_ENDPOINT = os.getenv("SAFEPOST_MODEL_ENDPOINT", "http://model:8000")
+MODEL_ALLOWED_HOST = os.getenv("SAFEPOST_MODEL_ALLOWED_HOST") or None
+MODEL_API_KEY_FILE = os.getenv("SAFEPOST_MODEL_API_KEY_FILE")
 BASE_MODEL_NAME = os.getenv("SAFEPOST_BASE_MODEL_NAME", "Qwen/Qwen3-4B-Instruct-2507")
 SFT_MODEL_NAME = os.getenv("SAFEPOST_SFT_MODEL_NAME", "safepost-sft")
 TASK_IMAGE = os.getenv("SAFEPOST_TASK_IMAGE", "safepost-task:latest")
@@ -66,8 +68,19 @@ class TaskService:
         WORKSPACE_ROOT.mkdir(parents=True, exist_ok=True)
         self.approvals = ApprovalService(DATA_ROOT / "approvals.sqlite3")
         self.traces = TraceStore(DATA_ROOT / "traces")
-        self.model = OpenAICompatibleClient(MODEL_ENDPOINT, BASE_MODEL_NAME)
-        self.sft_model = OpenAICompatibleClient(MODEL_ENDPOINT, SFT_MODEL_NAME)
+        key_file = Path(MODEL_API_KEY_FILE) if MODEL_API_KEY_FILE else None
+        self.model = OpenAICompatibleClient(
+            MODEL_ENDPOINT,
+            BASE_MODEL_NAME,
+            allowed_remote_host=MODEL_ALLOWED_HOST,
+            api_key_file=key_file,
+        )
+        self.sft_model = OpenAICompatibleClient(
+            MODEL_ENDPOINT,
+            SFT_MODEL_NAME,
+            allowed_remote_host=MODEL_ALLOWED_HOST,
+            api_key_file=key_file,
+        )
         self.tasks: dict[str, tuple[TaskState, AgentWorkflow]] = {}
         self.lock = threading.Lock()
 

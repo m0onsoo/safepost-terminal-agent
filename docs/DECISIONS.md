@@ -36,3 +36,12 @@
 - Alternatives: treat a valid second-turn action as self-correction, or infer task success from format validity. Rejected because the measured plan did not change and no task repository/tests were executed by this evaluator.
 - Consequences: reports and slides label this a behavior-format/recovery evaluation. Harbor task resolution remains blocked and future harness improvements must be evaluated as a new experiment without rewriting this frozen result.
 
+## ADR-005 — Mac Docker controls with a managed inference endpoint
+
+- Status: accepted, 2026-12-06; implementation verified statically, live deployment pending explicit publication and paid-API gates.
+- Decision: retain the canonical all-local Linux/NVIDIA Compose topology, and add a separate Mac demo topology in which UI/API, approvals, traces and isolated task execution run locally while one authenticated Hugging Face vLLM Endpoint serves the exact base revision and Hub LoRA under two model names.
+- Alternatives: SSH tunneling to a transient SLURM node is operationally fragile for a recorded demo; merging and uploading a full 4B model duplicates gigabytes and loses same-server base/LoRA selection; MLX/llama.cpp would change the inference backend and weaken comparability.
+- Security rationale: only the orchestrator receives a narrow inference token as a Docker secret. The adapter commit is mounted by the managed Endpoint, so no Hub token is injected into vLLM. The remote host is exact-match allowlisted over HTTPS and cannot execute tools. The sandbox daemon and task containers receive no token, and task networking remains disabled.
+- Cost rationale: one AWS L4 was listed at $0.80/hour on 2026-12-06. Dry-run is the default; publication, paid creation and private-adapter runtime access have separate environment gates. Scale-to-zero reduces idle cost but is not represented as a hard budget cap.
+- Consequences: endpoint-demo traces are deployment evidence, not additions to the frozen A40 evaluation. README, deck and demo must name the topology and actual publication/deployment status truthfully.
+

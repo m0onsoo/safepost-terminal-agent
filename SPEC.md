@@ -15,7 +15,7 @@ This is a solo, original capstone unless `TEAM_MEMBERS.md` appears. It is not an
 ## Architecture
 
 - Local API/UI service orchestrates tasks and writes redacted JSONL/SQLite traces to a mounted durable volume.
-- Model adapter speaks an explicit structured action protocol to a pinned local inference endpoint.
+- Model adapter speaks an explicit structured action protocol to either the pinned internal vLLM service or one statically selected authenticated Hugging Face Endpoint. There is no automatic runtime routing.
 - A code-enforced policy engine classifies each action before a Docker sandbox adapter can execute it.
 - Each task gets a dedicated workspace and short-lived locked-down container with networking disabled by default.
 - Evaluators consume immutable traces and pre-registered manifests; model choice is the only comparative variable.
@@ -27,7 +27,7 @@ Source repository; README with final line-accurate Capability-to-Code Map; evalu
 
 ## Non-goals
 
-No public deployment, Spaces, cloud/local routing, long-term-memory claim, multi-agent claim, unnecessary UI complexity, paid API by default, or Terminal-Bench training data. Hugging Face publication is disabled unless `ENABLE_HF_PUSH=1` and `HF_TOKEN` is present. Paid APIs are disabled unless `ALLOW_PAID_APIS=1` and `MAX_PAID_API_USD` is set.
+No public application deployment, Spaces, automatic cloud/local routing, long-term-memory claim, multi-agent claim, unnecessary UI complexity, paid API by default, or Terminal-Bench training data. Hugging Face publication is disabled unless `ENABLE_HF_PUSH=1` and `HF_TOKEN` is present. Paid endpoints are disabled unless `ALLOW_PAID_APIS=1` and `MAX_PAID_API_USD` is set. A managed inference endpoint is an explicitly selected alternative deployment topology, not a new claimed agent capability.
 
 ## Definition of done
 

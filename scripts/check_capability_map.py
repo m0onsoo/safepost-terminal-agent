@@ -66,6 +66,14 @@ ENTRIES = [
         "Mounted SQLite/JSONL volume; hash-chained redacted traces",
     ),
     (
+        "Alternative Deployment",
+        "Mac Docker with authenticated managed inference",
+        "src/models/openai_compatible.py",
+        "class OpenAICompatibleClient",
+        "OpenAICompatibleClient",
+        "Exact-host HTTPS allowlist; app-only secret; local policy and sandbox",
+    ),
+    (
         "Post-training",
         "QLoRA SFT entry point",
         "training/scripts/train_sft.py",

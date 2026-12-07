@@ -12,9 +12,9 @@
 ## Slide 2 — Original system and trust boundary
 
 - One system combines terminal execution, failure-driven replanning and human approval.
-- Model output, repository text and tool output are all untrusted.
+- Mac demo: local Docker UI/API, approvals, traces and sandbox; authenticated HF vLLM inference.
 - Proposed action → strict parser → code policy → exact approval transaction → executor.
-- Docker-in-Docker separates the app from the host socket; no credentials enter task containers.
+- The remote model cannot execute tools; its app-only secret never enters task containers.
 
 ---
 
@@ -23,7 +23,7 @@
 - Disposable task container: no network, non-root, read-only root, dropped capabilities.
 - CPU, RAM, PID and timeout bounds; only a per-task workspace is writable.
 - SQLite approvals and redacted, hash-chained JSONL traces use a mounted volume.
-- Static Compose configuration passed; runtime build/restart remains blocked without a daemon.
+- Canonical Linux/NVIDIA Compose remains; Mac alternative replaces only model hosting.
 
 ---
 
@@ -94,14 +94,14 @@
 
 - Paid APIs: $0; full SFT: 1.785 A40 hours; all completed pre-eval work: 2.134 hours.
 - Per two-turn prompt: 509.05 base versus 112.20 SFT generated tokens.
-- Reference L4 GPU component: $0.56004024/hour; about $94.09/168 hours, excluding VM resources.
-- No Harbor resolution, Docker runtime, PDF or MP4 claim; null changed-plan result is preserved.
+- Planned HF L4 demo endpoint: $0.80/hour; two-hour authorization estimate $1.60.
+- Publication/deployment remain gated; no Harbor resolution, Docker runtime or MP4 claim yet.
 
 ---
 
 ## Slide 12 — Submission state and future gates
 
-- Delivered: source, tests, adapter package, report, measured SVG, PPTX, demo script and process log.
-- On a Docker-capable GPU host: build/health/restart Compose and run frozen Harbor subset.
-- Record the 5–10 minute live UI demo and visually inspect/export PDF deliverables.
+- Delivered: source, frozen results, endpoint-safe client, Mac Compose, report and deck.
+- Next: publish the 132 MB adapter, deploy one authenticated base+LoRA endpoint, pause after use.
+- On the Mac: build/health/restart Compose and record the 5–10 minute live UI demo.
 - Future engineering: rootless broker, durable in-flight resume, loop detection and stronger command semantics.

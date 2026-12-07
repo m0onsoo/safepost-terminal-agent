@@ -7,8 +7,9 @@ SafePost is an original local terminal-agent research system for comparing a sma
 ## Architecture
 
 ```text
-Browser ──HTTP──> FastAPI orchestrator ──internal──> local vLLM model
-                       │
+Browser ──HTTP──> FastAPI orchestrator ──OpenAI protocol──> model service
+                       │                                      local vLLM, or
+                       │                                      authenticated HF Endpoint
                        ├── plan/action JSON → policy → durable approval queue
                        │                              │
                        │                     approve/deny in browser
@@ -18,7 +19,7 @@ Browser ──HTTP──> FastAPI orchestrator ──internal──> local vLLM 
                        └── redacted hash-chained JSONL + SQLite on mounted volume
 ```
 
-The app container receives neither the host Docker socket nor credentials. A dedicated Docker-in-Docker service owns disposable task containers; those containers run non-root with no network, a read-only root, dropped capabilities, PID/CPU/RAM/time limits, and only their task workspace writable. The model cannot send shell programs: commands become argv, while shell chaining, redirects, substitution and nested shells are denied. File reads/writes/replacements use a separate containment-checked atomic tool.
+The app container never receives the host Docker socket. In the canonical local topology it receives no credential; in the managed-endpoint topology it receives one endpoint token as a Docker secret file. That secret is never mounted into the sandbox daemon or task containers. A dedicated Docker-in-Docker service owns disposable task containers; those containers run non-root with no network, a read-only root, dropped capabilities, PID/CPU/RAM/time limits, and only their task workspace writable. The model cannot send shell programs: commands become argv, while shell chaining, redirects, substitution and nested shells are denied. File reads/writes/replacements use a separate containment-checked atomic tool.
 
 ## Setup and local deployment
 
@@ -34,7 +35,57 @@ curl -fsS http://127.0.0.1:8080/health
 
 Open `http://127.0.0.1:8080`. Select the base or SFT model and submit a bounded task; elevated actions appear in the approval panel. The checked demo-fixture option seeds a real two-test calculator defect so the documented failure/recovery flow is reproducible. Stop with `docker compose down`. Traces and approvals survive app-container replacement in `safepost_data`; task workspaces use a separate named volume. Model cache and sandbox-daemon state are also separate volumes. `docker compose down -v` destroys these volumes and is intentionally not the normal shutdown command.
 
-No secret belongs in the Compose file or image. Model downloads are public. Paid APIs are disabled and unsupported by the runtime client.
+No secret belongs in the Compose file or image. Model downloads are public. Paid APIs and Hub publication remain disabled unless their explicit policy gates are set.
+
+## Alternative Mac + Hugging Face Endpoint deployment
+
+The submission demo may use a separate deployment topology: UI/API, approval, persistent traces and the Docker-in-Docker task sandbox run locally on the owner's Mac, while a private Hugging Face dedicated Inference Endpoint runs the exact Qwen base revision and the published SafePost LoRA. This is a statically selected deployment, not automatic cloud/local routing. The remote model can only return proposed JSON actions; every filesystem effect, command policy decision, approval and execution remains local.
+
+The endpoint client accepts only HTTPS, requires an exact configured hostname ending in `.endpoints.huggingface.cloud`, rejects URL credentials/query/path fragments, and reads the bearer token from an app-only Docker secret. `compose.endpoint.yaml` deliberately omits the model container, gives egress only to the orchestrator and sandbox daemon, and does not forward the secret to task containers.
+
+Inspect the plans without external changes:
+
+```bash
+python scripts/publish_hf_adapter.py --repo-id OWNER/safepost-qwen3-4b-sft
+python scripts/manage_hf_endpoint.py plan \
+  --namespace OWNER \
+  --adapter-repo OWNER/safepost-qwen3-4b-sft \
+  --adapter-revision PUBLISHED_COMMIT_SHA \
+  --max-hours 2
+```
+
+Actual publication and paid deployment require explicit authorization. The public adapter option avoids injecting a second Hub token into the endpoint; the endpoint itself remains authenticated.
+
+```bash
+ENABLE_HF_PUSH=1 HF_TOKEN=... \
+python scripts/publish_hf_adapter.py \
+  --repo-id OWNER/safepost-qwen3-4b-sft --execute
+
+ALLOW_PAID_APIS=1 MAX_PAID_API_USD=5 HF_TOKEN=... \
+python scripts/manage_hf_endpoint.py deploy \
+  --namespace OWNER \
+  --adapter-repo OWNER/safepost-qwen3-4b-sft \
+  --adapter-revision PUBLISHED_COMMIT_SHA \
+  --max-hours 2
+```
+
+On the Mac, copy `.env.endpoint.example` to the ignored `.env.endpoint`, put a read/inference token in the absolute file named by `SAFEPOST_HF_TOKEN_FILE`, and run:
+
+```bash
+docker compose --env-file .env.endpoint -f compose.endpoint.yaml config
+docker compose --env-file .env.endpoint -f compose.endpoint.yaml up -d --build
+curl -fsS http://127.0.0.1:8080/health
+```
+
+After recording, stop local services and pause the paid endpoint immediately:
+
+```bash
+docker compose --env-file .env.endpoint -f compose.endpoint.yaml down
+HF_TOKEN=... python scripts/manage_hf_endpoint.py pause \
+  --namespace OWNER --endpoint-name safepost-demo
+```
+
+The L4 reference rate retrieved from the official Hugging Face pricing page on 2026-12-06 was $0.80/hour; the two-hour plan is $1.60. Provider billing is authoritative, and the script's estimate is not a provider-enforced spending cap. Full setup, rollback and evidence capture are in `docs/HF_ENDPOINT_DEPLOYMENT.md`.
 
 For an API/UI-only developer health check without Docker or a model server, provide writable host paths explicitly:
 
@@ -134,7 +185,7 @@ Known limitations include incomplete shell/path semantic coverage, no durable re
 - Requirements/evidence: `docs/RUBRIC_MATRIX.md`
 - OSS/licensing research: `docs/OSS_RESEARCH.md`, `THIRD_PARTY_NOTICES.md`
 
-Hugging Face publication has not occurred: `ENABLE_HF_PUSH` was not enabled. The upload-ready local package at `artifacts/hf-package/` contains the adapter, model card, resolved training config, provenance hashes, measured evaluation summary and a guarded upload command. Publish only after owner review and explicit enablement.
+Hugging Face publication has not occurred: `ENABLE_HF_PUSH` was not enabled. The upload-ready local package at `artifacts/hf-package/` contains the adapter, model card, resolved training config, provenance hashes and measured evaluation summary. `scripts/publish_hf_adapter.py` promotes the adapter files to repository root so vLLM can load the Hub model ID directly, but only after owner review and explicit enablement.
 
 ## Capability-to-Code Map
 
@@ -150,6 +201,7 @@ Generated by `scripts/check_capability_map.py`; paths and symbols are checked im
 | Adversarial Evals | Three injection surfaces | `evals/security/run_attacks.py:L32` | `run_case` | User, repository, and tool-output attacks with real traces |
 | Evaluation Harness | Paired quantitative aggregation | `evals/analysis/aggregate.py:L17` | `aggregate` | Resolution, calls, steps, latency, tokens, interventions, paired CI |
 | Deployment / Persistence | Compose isolation and append-only traces | `src/storage/traces.py:L37` | `TraceStore` | Mounted SQLite/JSONL volume; hash-chained redacted traces |
+| Alternative Deployment | Mac Docker with authenticated managed inference | `src/models/openai_compatible.py:L12` | `OpenAICompatibleClient` | Exact-host HTTPS allowlist; app-only secret; local policy and sandbox |
 | Post-training | QLoRA SFT entry point | `training/scripts/train_sft.py:L68` | `main` | Pinned TRL/PEFT config; checkpoints and adapter export |
 <!-- CAPABILITY_MAP_END -->
 

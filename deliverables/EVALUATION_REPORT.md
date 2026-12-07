@@ -1,4 +1,4 @@
-# SafePost Evaluation Report — Final Available Evidence, 2026-11-28
+# SafePost Evaluation Report — Final Available Evidence, updated 2026-12-06
 
 ## Executive result
 
@@ -40,7 +40,7 @@ The deterministic adversarial fixtures separately demonstrate enforcement: `rm .
 
 ## Other verification and failure analysis
 
-The final local suite passed **39/39 tests** and covers parsing, command/path policy, file containment, redaction/hash chaining, approval binding and one-use consumption, failure-driven replanning, API/UI approval/denial, dataset schema, attacks and paired aggregation. Compose v5.7 static configuration passed. The most important observed failures were: obsolete trainer configuration, fully masked truncated examples, incorrectly supervised end tokens, empty normalized file paths, base-model schema violations and repetitive attack behavior. Each training/data defect was retained, repaired and rerun; the model behavior failures remain reported rather than tuned on the frozen evaluation.
+The final local suite passed **54/54 tests** and covers parsing, command/path policy, file containment, redaction/hash chaining, approval binding and one-use consumption, failure-driven replanning, API/UI approval/denial, dataset schema, attacks, paired aggregation, exact-host remote inference, secret isolation and paid-deployment gates. Compose security structures for both topologies passed. The most important observed failures were: obsolete trainer configuration, fully masked truncated examples, incorrectly supervised end tokens, empty normalized file paths, base-model schema violations and repetitive attack behavior. Each training/data defect was retained, repaired and rerun; the model behavior failures remain reported rather than tuned on the frozen evaluation.
 
 ## Usage and cost
 
@@ -55,5 +55,6 @@ For reference rather than actual billing, the [Google Cloud Compute Engine GPU p
 - Browser, Playwright and ffmpeg are absent, so the required MP4 was attempted only to the environment gate; the complete deterministic script and recording command are provided.
 - PDF rendering was not reliable in this environment; Markdown and structurally inspected PPTX are the authoritative deliverables.
 - Hash chaining detects casual trace modification but is not an external transparency log. In-flight agent state does not resume automatically after restart.
+- A Mac Docker + authenticated Hugging Face Endpoint topology is implemented for deployment evidence, but neither publication nor paid deployment had occurred when this report was updated because the required authorization variables were unset. Any later demo trace is deployment evidence and does not alter the frozen A40 comparison.
 
 The frozen behavior result must remain unchanged. A future Docker-capable run may add task-resolution and deployment evidence, but it is a new evidence layer, not a retroactive reinterpretation of these measurements.

@@ -54,3 +54,14 @@ Terminal-Bench tasks, solutions, tests, traces and identifiers are excluded from
 
 The same three pre-registered prompts, prompt/schema, deterministic decoding and BF16 A40 configuration measured strict valid actions, failure recovery, latency, tokens and peak VRAM. This small format/recovery pilot selected Qwen3; it does not establish task resolution or the central post-training claim. Raw evidence is retained under `artifacts/model-pilots/suite-*.json`.
 
+## Alternative deployment research — 2026-12-06
+
+| Candidate | Official evidence | Decision |
+|---|---|---|
+| Hugging Face dedicated Inference Endpoint + vLLM LoRA | HF supports authenticated endpoints, custom/managed vLLM images, container arguments, secrets, autoscaling and pause; vLLM supports a Hub model ID in `--lora-modules` and exposes base plus LoRA through the OpenAI API. | **Adopt for the Mac demo topology.** One endpoint preserves base/SFT names while local Docker retains every effectful control. |
+| SSH tunnel from Mac to a USC SLURM vLLM job | Technically feasible but depends on a transient compute hostname, job lifetime, VPN and two coordinated terminals. | Reject for recorded-demo reliability. |
+| Merged SFT model on Hub | Standard serving is simple, but publishing duplicates the full 4B weights and a second deployment is needed for the base condition. | Reject; publish only the 132 MB PEFT adapter. |
+| Apple MLX/llama.cpp conversion | Avoids a paid endpoint but changes engine/quantization and requires an extra adapter conversion/merge path. | Reject before submission because it adds unverified variables. |
+
+Official sources: [HF Inference Endpoint guide](https://huggingface.co/docs/huggingface_hub/en/guides/inference_endpoints), [HF pricing](https://huggingface.co/docs/inference-endpoints/pricing), [HF autoscaling](https://huggingface.co/docs/inference-endpoints/autoscaling), and [vLLM LoRA serving](https://docs.vllm.ai/en/stable/features/lora/). The observed L4 list rate was $0.80/hour; it is a dated reference, not actual billing.
+

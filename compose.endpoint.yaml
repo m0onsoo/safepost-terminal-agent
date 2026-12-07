@@ -1,0 +1,73 @@
+name: safepost-endpoint
+services:
+  sandbox-daemon:
+    image: docker:27.4.1-dind
+    privileged: true
+    command: ["--host=tcp://0.0.0.0:2375", "--tls=false"]
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    networks: [control, egress]
+    volumes:
+      - sandbox_state:/var/lib/docker
+      - task_workspaces:/task-workspaces
+    healthcheck:
+      test: ["CMD", "docker", "info"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  volume-init:
+    image: alpine:3.21.0
+    user: "0:0"
+    command: ["sh", "-c", "chown -R 10001:10001 /data /task-workspaces"]
+    volumes:
+      - safepost_data:/data
+      - task_workspaces:/task-workspaces
+    restart: "no"
+    network_mode: none
+
+  app:
+    build: .
+    environment:
+      DOCKER_HOST: tcp://sandbox-daemon:2375
+      SAFEPOST_DATA_ROOT: /data
+      SAFEPOST_WORKSPACE_ROOT: /task-workspaces
+      SAFEPOST_MODEL_ENDPOINT: ${SAFEPOST_MODEL_ENDPOINT:?set SAFEPOST_MODEL_ENDPOINT}
+      SAFEPOST_MODEL_ALLOWED_HOST: ${SAFEPOST_MODEL_ALLOWED_HOST:?set SAFEPOST_MODEL_ALLOWED_HOST}
+      SAFEPOST_MODEL_API_KEY_FILE: /run/secrets/hf_endpoint_token
+      SAFEPOST_BASE_MODEL_NAME: Qwen/Qwen3-4B-Instruct-2507
+      SAFEPOST_SFT_MODEL_NAME: safepost-sft
+      SAFEPOST_TASK_IMAGE: python:3.11.11-slim-bookworm
+    secrets: [hf_endpoint_token]
+    depends_on:
+      sandbox-daemon:
+        condition: service_healthy
+      volume-init:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:8080:8080"]
+    networks: [control, egress]
+    volumes:
+      - safepost_data:/data
+      - task_workspaces:/task-workspaces
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    mem_limit: 2g
+    cpus: 2.0
+    restart: unless-stopped
+
+networks:
+  control:
+    internal: true
+  egress:
+
+volumes:
+  safepost_data:
+  task_workspaces:
+  sandbox_state:
+
+secrets:
+  hf_endpoint_token:
+    file: ${SAFEPOST_HF_TOKEN_FILE:?set SAFEPOST_HF_TOKEN_FILE}

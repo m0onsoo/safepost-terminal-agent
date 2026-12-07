@@ -10,6 +10,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
+!.env.endpoint.example
+secrets/
 *.pem
 *.key
 
