@@ -32,7 +32,7 @@
 - Every model turn records a plan and structured action.
 - Non-zero exit, denial or file error sets a replan requirement.
 - An unchanged plan after failure is rejected; final output requires successful verification.
-- Integration fixture: failing test → changed plan → bounded file repair → passing test → evidence-backed final.
+- Real SFT preflight: failing tests → changed plan → correct one-line repair → independent 2/2 pass.
 
 ---
 
@@ -95,13 +95,13 @@
 - Paid APIs: $0; full SFT: 1.785 A40 hours; all completed pre-eval work: 2.134 hours.
 - Per two-turn prompt: 509.05 base versus 112.20 SFT generated tokens.
 - Planned HF L4 demo endpoint: $0.80/hour; two-hour authorization estimate $1.60.
-- Publication/deployment remain gated; no Harbor resolution, Docker runtime or MP4 claim yet.
+- Coding preflight fixed the bug but missed in-loop verify; idempotent retry mitigation awaits rerun.
 
 ---
 
 ## Slide 12 — Submission state and future gates
 
-- Delivered: source, frozen results, endpoint-safe client, Mac Compose, report and deck.
-- Next: publish the 132 MB adapter, deploy one authenticated base+LoRA endpoint, pause after use.
+- Delivered: source, tracked raw evidence, endpoint-safe client, Mac Compose, report and deck.
+- Pre-demo: rerun coding verification, then pin the published adapter commit for the Endpoint.
 - On the Mac: build/health/restart Compose and record the 5–10 minute live UI demo.
 - Future engineering: rootless broker, durable in-flight resume, loop detection and stronger command semantics.

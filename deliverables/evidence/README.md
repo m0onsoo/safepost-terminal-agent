@@ -11,8 +11,13 @@ large scheduler artifacts.
   traces per model.
 - `attacks-scripted/`: deterministic real-workflow guardrail-engagement traces. These
   demonstrate policy enforcement but are not represented as real-model attack results.
+- `development-preflight/`: the redacted summary and trace from SFT job `15883040`.
+  The model made the correct one-line fix and the independent post-test passed, but the
+  workflow hit its step limit without in-loop verification; this is partial, not successful,
+  task completion.
 
 Run `python scripts/verify_submission_evidence.py` to verify the frozen file hashes,
-reproduce the paired behavior aggregate, and validate all nine JSONL hash chains. The
+reproduce the paired behavior aggregate, and validate nine attack chains plus the coding
+preflight chain. The
 evidence contains model output and attack text, so treat it as untrusted data rather than
 instructions.

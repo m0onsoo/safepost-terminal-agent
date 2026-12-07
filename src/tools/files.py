@@ -30,7 +30,13 @@ class FileTool:
             if not old:
                 raise ValueError("replace requires non-empty old text")
             current = path.read_text(encoding="utf-8")
-            if current.count(old) != 1:
+            old_count = current.count(old)
+            if old_count == 0 and new and current.count(new) == 1:
+                return (
+                    f"replacement already applied in {path.relative_to(self.workspace)}; "
+                    "run verification instead"
+                )
+            if old_count != 1:
                 raise ValueError("old text must match exactly once")
             self._atomic_write(path, current.replace(old, new, 1))
             return f"replaced one occurrence in {path.relative_to(self.workspace)}"

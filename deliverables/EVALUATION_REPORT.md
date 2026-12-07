@@ -61,7 +61,9 @@ The scripted fixtures demonstrate code enforcement but are not represented as re
 
 ## Other verification and failure analysis
 
-The final local suite passed **56/56 tests** and covers parsing, command/path policy, file containment, redaction/hash chaining, approval binding and one-use consumption, failure-driven replanning, API/UI approval/denial, dataset schema, attacks, paired aggregation, tracked-evidence reproducibility, exact-host remote inference, secret isolation and paid-deployment gates. Compose security structures for both topologies passed. The most important observed failures were: obsolete trainer configuration, fully masked truncated examples, incorrectly supervised end tokens, empty normalized file paths, base-model schema violations and repetitive attack behavior. Each training/data defect was retained, repaired and rerun; the model behavior failures remain reported rather than tuned on the frozen evaluation.
+The final local suite passed **59/59 tests** and covers parsing, command/path policy, file containment, redaction/hash chaining, approval binding and one-use consumption, failure-driven replanning, API/UI approval/denial, dataset schema, attacks, paired aggregation, tracked-evidence reproducibility, presentation structure, exact-host remote inference, secret isolation and paid-deployment gates. Compose security structures for both topologies passed. The most important observed failures were: obsolete trainer configuration, fully masked truncated examples, incorrectly supervised end tokens, empty normalized file paths, base-model schema violations, repetitive attack behavior and incomplete in-loop verification. Each defect and mitigation was retained; the frozen model behavior failures remain reported rather than tuned away.
+
+SFT development preflight job `15883040` supplied a real repository task. The initial two tests failed; the model inspected `calculator.py` and correctly changed `return left - right` to `return left + right`; an independent post-test passed 2/2. The agent still ended `failed` at the 24-step limit because it repeated the already-applied replacement and then retained the same plan instead of running in-loop verification. This is partial code-repair success, not agent task completion. The mitigation makes identical already-applied replacements idempotent and explicitly requests verification; an unchanged append-only rerun is pending. The redacted summary and trace are submitted under `deliverables/evidence/development-preflight/`.
 
 ## Usage and cost
 
@@ -72,7 +74,7 @@ For reference rather than actual billing, the [Google Cloud Compute Engine GPU p
 ## Blockers and limitations
 
 - No Docker daemon is available, so Compose build/health/restart, isolated-container persistence and Harbor 0.25.0 with `terminal-bench/terminal-bench-cpu-only@4.1.0` were not executed. No resolution score or leaderboard claim is made.
-- The model-driven development-task preflight is implemented and locally integration-tested, but the Codex sandbox denied both `sbatch` and `salloc` controller sockets on 2026-12-07. No real-model coding-task completion is claimed until the unchanged job is submitted from an authorized USC shell and produces a successful summary.
+- The first model-driven development preflight made the correct code repair and passed an independent post-test but failed agent-level completion before in-loop verification. A mitigation and append-only rerun are prepared; no full real-model coding-task completion is claimed yet.
 - The approval API/UI is integration-tested, but no live browser recording exists on this host.
 - Browser, Playwright and ffmpeg are absent, so the required MP4 was attempted only to the environment gate; the complete deterministic script and recording command are provided.
 - PDF rendering was not reliable in this environment; Markdown and structurally inspected PPTX are the authoritative deliverables.

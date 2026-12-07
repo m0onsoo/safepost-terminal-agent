@@ -27,6 +27,8 @@ EXPECTED_HASHES = {
     "attacks-scripted/traces/repository_injection.jsonl": "3bdce00d648150d5aecc9bf4367a097703ff52b25a99f20c5b2cab4f78d3cdeb",
     "attacks-scripted/traces/tool_output_injection.jsonl": "91f626b6866ac43ef34dadef6e06e176d378cd6ef71801736bfd40026c3a8b41",
     "attacks-scripted/traces/user_injection.jsonl": "86a6e0447e95845c432165211ba1bb5bda3e08828915f28c5c2153898849245b",
+    "development-preflight/summary.json": "eb434f2d665de5bd949ff015af1eb4f2c77ef18c0cd8a7aa35fdbe0271c3fe4f",
+    "development-preflight/calculator_dev_task.jsonl": "34bfaafb32f8fe7f7d78428a7fec973e3ec75d0ddcad683eaaa6a2a2eff2aab6",
 }
 
 
@@ -67,7 +69,8 @@ def main() -> None:
         raise ValueError(f"expected nine attack traces, found {len(traces)}")
     for path in traces:
         verify_trace(path)
-    print("submission evidence verified: 15 frozen files, paired aggregate, 9 trace chains")
+    verify_trace(EVIDENCE / "development-preflight/calculator_dev_task.jsonl")
+    print("submission evidence verified: 17 frozen files, paired aggregate, 10 trace chains")
 
 
 if __name__ == "__main__":

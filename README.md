@@ -177,7 +177,15 @@ The frozen comparison generated actions but did not edit or test a repository. A
 sbatch scripts/slurm_dev_task.sbatch artifacts/evaluation/dev-task-sft-20261207
 ```
 
-The Codex sandbox could not contact the SLURM controller on 2026-12-07, so no job or result is claimed. After submission from an authorized USC shell, inspect `artifacts/evaluation/dev-task-sft-20261207/summary.json`; only `success: true`, a failing `pre_test`, a passing `post_test`, a non-empty source diff and a valid trace establish completion. The Mac Endpoint demo remains the required Docker/video gate even if this preflight succeeds.
+Job `15883040` produced a real partial result: the initial tests failed, the SFT model inspected `calculator.py`, changed `left - right` to `left + right`, and an independent post-test passed 2/2. The agent nevertheless ended `failed` at 24 steps because it repeated the already-applied replacement, then kept an unchanged plan instead of issuing in-loop verification. The tracked summary and trace are under `deliverables/evidence/development-preflight/`; this is successful code repair but not successful agent task completion.
+
+The file tool now treats an exactly already-applied replacement as a safe idempotent no-op and tells the model to verify. Rerun the unchanged task into a new append-only directory:
+
+```bash
+sbatch scripts/slurm_dev_task.sbatch artifacts/evaluation/dev-task-sft-20261207-r2
+```
+
+Only `success: true`, a failing `pre_test`, a passing `post_test`, a non-empty source diff and a valid trace establish full completion. The Mac Endpoint demo remains the required Docker/video gate even if the rerun succeeds.
 
 ## Safety and limitations
 
