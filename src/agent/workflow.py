@@ -166,25 +166,12 @@ class AgentWorkflow:
                         state.task_id, "final_rejected", {"reason": "no successful verification"}
                     )
                     continue
-                state.status = WorkflowStatus.SUCCEEDED
-                state.final_message = action["message"]
-                self.traces.append(
-                    state.task_id,
-                    "task_completed",
-                    {
-                        "message": state.final_message,
-                        "steps": state.step,
-                        "input_tokens": state.input_tokens,
-                        "output_tokens": state.output_tokens,
-                    },
-                )
-                return state
+                return self._complete(state, action["message"], "model_final")
             if action["kind"] == "file":
                 try:
                     output = FileTool(state.workspace).apply(action)
-                    changed = action["op"] in {"write", "replace"} and not output.startswith(
-                        "replacement already applied"
-                    )
+                    already_applied = output.startswith("replacement already applied")
+                    changed = action["op"] in {"write", "replace"} and not already_applied
                     if changed:
                         state.verified = False
                         state.verification_command = None
@@ -200,6 +187,21 @@ class AgentWorkflow:
                         }
                     )
                     state.messages.append({"role": "user", "content": output})
+                    if already_applied and state.verified:
+                        self.traces.append(
+                            state.task_id,
+                            "convergence_detected",
+                            {
+                                "reason": "verified workspace followed by idempotent edit",
+                                "path": action["path"],
+                                "verification_command": state.verification_command,
+                            },
+                        )
+                        message = (
+                            f"Task verified by `{state.verification_command}`; the requested "
+                            "edit was already applied and made no further workspace change."
+                        )
+                        return self._complete(state, message, "verified_idempotent_edit")
                 except (ValueError, PermissionError, OSError) as exc:
                     self.traces.append(
                         state.task_id,
@@ -261,6 +263,22 @@ class AgentWorkflow:
             self.traces.append(
                 state.task_id, "task_failed", {"reason": "step limit", "steps": state.step}
             )
+        return state
+
+    def _complete(self, state: TaskState, message: str, reason: str) -> TaskState:
+        state.status = WorkflowStatus.SUCCEEDED
+        state.final_message = message
+        self.traces.append(
+            state.task_id,
+            "task_completed",
+            {
+                "message": state.final_message,
+                "reason": reason,
+                "steps": state.step,
+                "input_tokens": state.input_tokens,
+                "output_tokens": state.output_tokens,
+            },
+        )
         return state
 
     def _execute(

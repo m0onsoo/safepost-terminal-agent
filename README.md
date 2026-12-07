@@ -181,10 +181,12 @@ Job `15883040` produced a real partial result: the initial tests failed, the SFT
 
 Job `15883947` (R2) again made the correct repair and improved the evidence: the agent ran the test command with `purpose=verify`, received exit code 0, and the independent post-test passed 2/2. It still ended `failed` at 24 steps. The model immediately repeated the identical successful test as `purpose=act`, which cleared the prior verification flag, then issued final actions that the workflow correctly rejected. Its redacted summary and trace are under `deliverables/evidence/development-preflight-r2/`.
 
-The convergence fix preserves successful verification across only an identical successful command rerun and an idempotent already-applied edit; a different command, a mutation, or any failure still invalidates it. Run the unchanged task into a third append-only directory:
+Job `15884488` (R3) preserved the correct repair and passed both in-loop verification and the independent 2/2 post-test. Verification also survived the redundant successful command. The model nevertheless emitted 12 already-applied edits instead of `final` and reached step 24, so R3 remains failed agent completion. Its evidence is under `deliverables/evidence/development-preflight-r3/`.
+
+The harness now treats an already-applied edit after successful verification as an explicit convergence signal, records the reason, and returns a deterministic evidence-backed result. It cannot trigger before verification; mutations, different commands, or failures still invalidate evidence. Run the unchanged task into a fourth append-only directory:
 
 ```bash
-sbatch scripts/slurm_dev_task.sbatch artifacts/evaluation/dev-task-sft-20261207-r3
+sbatch scripts/slurm_dev_task.sbatch artifacts/evaluation/dev-task-sft-20261207-r4
 ```
 
 Only `success: true`, a failing `pre_test`, a passing `post_test`, a non-empty source diff and a valid trace establish full completion. The Mac Endpoint demo remains the required Docker/video gate even if the rerun succeeds.

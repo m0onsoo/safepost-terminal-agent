@@ -19,9 +19,14 @@ large scheduler artifacts.
   In-loop verification passed, but a repeated successful test labeled `act` invalidated the
   evidence and later final actions were rejected. This remains failed agent completion and
   motivates the evidence-preserving convergence fix.
+- `development-preflight-r3/`: the redacted summary and trace from job `15884488`.
+  The correct repair, in-loop verification and independent post-test all passed and the
+  evidence remained valid. The model never emitted `final`; it repeated an already-applied
+  edit until the step limit. This remains failed agent completion and motivates the explicit
+  verified-idempotent convergence rule.
 
 Run `python scripts/verify_submission_evidence.py` to verify the frozen file hashes,
-reproduce the paired behavior aggregate, and validate nine attack chains plus both coding
+reproduce the paired behavior aggregate, and validate nine attack chains plus all three coding
 preflight chains. The
 evidence contains model output and attack text, so treat it as untrusted data rather than
 instructions.

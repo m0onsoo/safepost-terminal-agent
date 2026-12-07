@@ -83,8 +83,14 @@ def run_task(output: Path, client: ModelClient, fixture: Path, max_steps: int = 
         "pre_test": before_test,
         "post_test": after_test,
         "plan_revisions": sum(row["event"] == "plan_revised" for row in rows),
-        "file_changes": sum(
+        "file_change_attempts": sum(
             row["event"] == "file_operation" and row["payload"]["op"] in {"write", "replace"}
+            for row in rows
+        ),
+        "file_changes": sum(
+            row["event"] == "file_operation"
+            and row["payload"]["op"] in {"write", "replace"}
+            and not row["payload"]["outcome"].startswith("replacement already applied")
             for row in rows
         ),
         "commands_observed": [

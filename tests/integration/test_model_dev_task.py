@@ -53,4 +53,6 @@ def test_development_task_runner_records_real_failure_edit_and_success(tmp_path:
     assert summary["pre_test"]["exit_code"] != 0
     assert summary["post_test"]["exit_code"] == 0
     assert summary["plan_revisions"] >= 1
+    assert summary["file_change_attempts"] == 1
+    assert summary["file_changes"] == 1
     assert "return left + right" in summary["source_diff"]

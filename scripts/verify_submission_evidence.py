@@ -31,6 +31,8 @@ EXPECTED_HASHES = {
     "development-preflight/calculator_dev_task.jsonl": "34bfaafb32f8fe7f7d78428a7fec973e3ec75d0ddcad683eaaa6a2a2eff2aab6",
     "development-preflight-r2/summary.json": "ca6f90ee8067029189f0865157c31325e72cb4dde0c9617ea12a4d1d5dffb93e",
     "development-preflight-r2/calculator_dev_task.jsonl": "8b142c0fa9bd0ba8ec13429614cb7a86a126d14fbe92cc3d6f6e4b0a22572ba6",
+    "development-preflight-r3/summary.json": "214422d08c4d396e471cd6935ca5567c3144854b6c856f00445a08d8f37d48ad",
+    "development-preflight-r3/calculator_dev_task.jsonl": "c4bcf5fdf89eeb9372d78e9d93201b9bc4cbe1e7f985ce98fa0071db78e5b0b2",
 }
 
 
@@ -73,7 +75,8 @@ def main() -> None:
         verify_trace(path)
     verify_trace(EVIDENCE / "development-preflight/calculator_dev_task.jsonl")
     verify_trace(EVIDENCE / "development-preflight-r2/calculator_dev_task.jsonl")
-    print("submission evidence verified: 19 frozen files, paired aggregate, 11 trace chains")
+    verify_trace(EVIDENCE / "development-preflight-r3/calculator_dev_task.jsonl")
+    print("submission evidence verified: 21 frozen files, paired aggregate, 12 trace chains")
 
 
 if __name__ == "__main__":

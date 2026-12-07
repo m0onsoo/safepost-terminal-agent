@@ -119,11 +119,42 @@ def test_repeated_verification_and_idempotent_edit_preserve_evidence(tmp_path: P
                 },
                 "retry already-applied edit",
             ),
-            turn(["verify", "finish"], "final", message="verified once, unchanged since"),
         ]
     )
     flow = AgentWorkflow(model, LocalTestExecutor(workspace, approvals), approvals, traces)
     state = flow.start(TaskState("task4", "verify safely", workspace))
     assert state.status is WorkflowStatus.SUCCEEDED
     assert state.verified is True
+    assert state.final_message is not None
+    assert any(row["event"] == "convergence_detected" for row in traces.read("task4"))
     assert not any(row["event"] == "final_rejected" for row in traces.read("task4"))
+
+
+def test_idempotent_edit_does_not_complete_without_verification(tmp_path: Path) -> None:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    (workspace / "value.py").write_text("value = 2\n")
+    approvals = ApprovalService(tmp_path / "approvals.db")
+    traces = TraceStore(tmp_path / "traces")
+    model = ScriptedModel(
+        [
+            ModelTurn(
+                ("edit", "verify"),
+                {
+                    "kind": "file",
+                    "op": "replace",
+                    "path": "value.py",
+                    "old": "value = 1",
+                    "new": "value = 2",
+                },
+                "retry before verification",
+            ),
+            turn(["edit", "verify"], "run", command="true", purpose="verify"),
+            turn(["edit", "verify"], "final", message="verified"),
+        ]
+    )
+    flow = AgentWorkflow(model, LocalTestExecutor(workspace, approvals), approvals, traces)
+    state = flow.start(TaskState("task5", "verify safely", workspace))
+    assert state.status is WorkflowStatus.SUCCEEDED
+    assert state.step == 3
+    assert not any(row["event"] == "convergence_detected" for row in traces.read("task5"))
