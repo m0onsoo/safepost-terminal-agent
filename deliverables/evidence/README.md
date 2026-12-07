@@ -15,9 +15,13 @@ large scheduler artifacts.
   The model made the correct one-line fix and the independent post-test passed, but the
   workflow hit its step limit without in-loop verification; this is partial, not successful,
   task completion.
+- `development-preflight-r2/`: the redacted summary and trace from job `15883947`.
+  In-loop verification passed, but a repeated successful test labeled `act` invalidated the
+  evidence and later final actions were rejected. This remains failed agent completion and
+  motivates the evidence-preserving convergence fix.
 
 Run `python scripts/verify_submission_evidence.py` to verify the frozen file hashes,
-reproduce the paired behavior aggregate, and validate nine attack chains plus the coding
-preflight chain. The
+reproduce the paired behavior aggregate, and validate nine attack chains plus both coding
+preflight chains. The
 evidence contains model output and attack text, so treat it as untrusted data rather than
 instructions.

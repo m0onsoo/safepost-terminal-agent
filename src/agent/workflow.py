@@ -35,6 +35,7 @@ class TaskState:
     pending_purpose: str | None = None
     needs_replan: bool = False
     verified: bool = False
+    verification_command: str | None = None
     final_message: str | None = None
     input_tokens: int = 0
     output_tokens: int = 0
@@ -181,8 +182,12 @@ class AgentWorkflow:
             if action["kind"] == "file":
                 try:
                     output = FileTool(state.workspace).apply(action)
-                    if action["op"] in {"write", "replace"}:
+                    changed = action["op"] in {"write", "replace"} and not output.startswith(
+                        "replacement already applied"
+                    )
+                    if changed:
                         state.verified = False
+                        state.verification_command = None
                     self.traces.append(
                         state.task_id,
                         "file_operation",
@@ -208,6 +213,8 @@ class AgentWorkflow:
                         }
                     )
                     state.needs_replan = True
+                    state.verified = False
+                    state.verification_command = None
                 continue
             command, purpose = action["command"], action["purpose"]
             policy = CommandPolicy(state.workspace).evaluate(command)
@@ -260,8 +267,8 @@ class AgentWorkflow:
         self, state: TaskState, command: str, purpose: str, approval_id: str | None = None
     ) -> None:
         try:
-            if purpose != "verify":
-                state.verified = False
+            prior_verified = state.verified
+            prior_verification_command = state.verification_command
             result = self.executor.execute(state.task_id, command, state.workspace, approval_id)
             self.traces.append(
                 state.task_id,
@@ -275,14 +282,21 @@ class AgentWorkflow:
             passed = verification_passed(result)
             if purpose == "verify":
                 state.verified = passed
+                state.verification_command = command if passed else None
                 self.traces.append(
                     state.task_id,
                     "verification",
                     {"command": command, "passed": passed, "exit_code": result.exit_code},
                 )
+            elif not (
+                prior_verified and command == prior_verification_command and passed
+            ):
+                state.verified = False
+                state.verification_command = None
             if not passed:
                 state.needs_replan = True
                 state.verified = False
+                state.verification_command = None
         except PermissionError as exc:
             self.traces.append(
                 state.task_id, "execution_denied", {"command": command, "reason": str(exc)}
@@ -292,3 +306,4 @@ class AgentWorkflow:
             )
             state.needs_replan = True
             state.verified = False
+            state.verification_command = None

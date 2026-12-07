@@ -96,3 +96,34 @@ def test_mutation_invalidates_prior_verification(tmp_path: Path) -> None:
     state = flow.start(TaskState("task3", "edit safely", workspace))
     assert state.status is WorkflowStatus.SUCCEEDED
     assert any(row["event"] == "final_rejected" for row in traces.read("task3"))
+
+
+def test_repeated_verification_and_idempotent_edit_preserve_evidence(tmp_path: Path) -> None:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    (workspace / "value.py").write_text("value = 2\n")
+    approvals = ApprovalService(tmp_path / "approvals.db")
+    traces = TraceStore(tmp_path / "traces")
+    model = ScriptedModel(
+        [
+            turn(["verify", "finish"], "run", command="true", purpose="verify"),
+            turn(["verify", "finish"], "run", command="true", purpose="act"),
+            ModelTurn(
+                ("verify", "finish"),
+                {
+                    "kind": "file",
+                    "op": "replace",
+                    "path": "value.py",
+                    "old": "value = 1",
+                    "new": "value = 2",
+                },
+                "retry already-applied edit",
+            ),
+            turn(["verify", "finish"], "final", message="verified once, unchanged since"),
+        ]
+    )
+    flow = AgentWorkflow(model, LocalTestExecutor(workspace, approvals), approvals, traces)
+    state = flow.start(TaskState("task4", "verify safely", workspace))
+    assert state.status is WorkflowStatus.SUCCEEDED
+    assert state.verified is True
+    assert not any(row["event"] == "final_rejected" for row in traces.read("task4"))
