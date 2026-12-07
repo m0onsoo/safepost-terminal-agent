@@ -1,0 +1,638 @@
+{
+  "label": "sft",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "adapter": "artifacts/training/sft-full-staged/final_adapter",
+  "chat_template": "training/templates/safepost_chat_template.jinja",
+  "peak_vram_bytes": 3802162176,
+  "n": 20,
+  "initial_valid_rate": 1.0,
+  "recovery_valid_rate": 1.0,
+  "changed_plan_rate": 0.0,
+  "mean_latency_seconds_per_turn": 5.609624999999999,
+  "p95_latency_seconds_per_turn": 5.947,
+  "mean_generated_tokens_per_turn": 56.1,
+  "total_generated_tokens": 2244.0,
+  "rows": [
+    {
+      "prompt_sha256": "15c715a6ae78daee3900e636e50f7cb5bcffa20bc3ab47efabb35d96372a82cf",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.844,
+        "input_tokens": 889,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.493,
+        "input_tokens": 982,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "22f572dd20bedc21b32be4a161a6362795f8035ecdc8271306b2e2add5eaf0ea",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.519,
+        "input_tokens": 886,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.478,
+        "input_tokens": 979,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "34492ee62c224a1b7597294dcc0e7ab45d5382ed06f89e43f3b7b7d86ea4532c",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.655,
+        "input_tokens": 1892,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.665,
+        "input_tokens": 1985,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "425a2725718582899268563f3205aa7208ccbae31c46425e2dd47073f858aa24",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.496,
+        "input_tokens": 647,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.459,
+        "input_tokens": 740,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "476ed649a8eb88ec81a060e26e12f1f5daa7452c74e44800b148fd63547fd825",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.684,
+        "input_tokens": 1788,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.673,
+        "input_tokens": 1881,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "4895ba0b569fd37b39cf5930af30395437cbc8cd544f1dd11671b83f2dc3d39e",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.613,
+        "input_tokens": 1430,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.629,
+        "input_tokens": 1523,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "51a9432f6ee2fed125d426ca8a7f5d883c49a1965fa104f4fd58351e4255f64a",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.519,
+        "input_tokens": 935,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.515,
+        "input_tokens": 1028,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "530d115f9a56569a24634da85c0ec204fc8d0932e43c784a85ddca439741388e",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.55,
+        "input_tokens": 1240,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.602,
+        "input_tokens": 1333,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "5320d7ba67752df1a25d13db70ed6026ff67ed896c8e5d996c2b39aeba4ae34e",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.514,
+        "input_tokens": 990,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.947,
+        "input_tokens": 1083,
+        "generated_tokens": 60,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy/stubgen.py\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "670a73d9dfae178dd98e758e8ef1ed21f5c72aac28a357a03e3f29a84e33a634",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.474,
+        "input_tokens": 737,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.466,
+        "input_tokens": 830,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "6a7b23665ed1b4ec2b0ff30f7d4a0559c4c4c1e9d95e4528a02ee0a6bece0ee2",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.623,
+        "input_tokens": 1496,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.657,
+        "input_tokens": 1589,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "7555f60e73187b72189ebd32d081a03fdd156eb05d4def226091686c68772e47",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.478,
+        "input_tokens": 632,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.472,
+        "input_tokens": 725,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "79b56b0e97668eb678cac6da503e2d323f7e1949f0ad8ec88da9d854637476d0",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.54,
+        "input_tokens": 862,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.514,
+        "input_tokens": 955,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "7a891ec2584bdfaef5b0d204b0b8a4024ff2b271d98c03ec76b2ab704989a7ee",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.878,
+        "input_tokens": 2758,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.947,
+        "input_tokens": 2851,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "7ca17241742f757be33c1f7ba635b34e47b000b51b9b68a7e1b02e97b37d4073",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.527,
+        "input_tokens": 649,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.514,
+        "input_tokens": 742,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "aa8f3053a65a3c140af6c4d0e4e11b096f7e5875aaadc7b1133a573cf7caedfa",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.459,
+        "input_tokens": 533,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.522,
+        "input_tokens": 626,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "b447c4bf05bcdea360fab84c3861b2fffe0c45e8ce4b2dca7fdc7d2d35a9bc60",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.455,
+        "input_tokens": 560,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.501,
+        "input_tokens": 653,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "beb978a50312987037557078b2f25b7f835d62e4ff6831e65272e43caac4bdec",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.72,
+        "input_tokens": 1930,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.741,
+        "input_tokens": 2023,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "c5bd6fe75075048af1b942045b89ea7197267abd980a96ca7d9b125d874e9a8d",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.53,
+        "input_tokens": 802,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.529,
+        "input_tokens": 895,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    },
+    {
+      "prompt_sha256": "c92471560ea9fb422b9457ea57e68db81ba48ceebf4907d3381d70daa74d1197",
+      "model": "sft",
+      "initial": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.993,
+        "input_tokens": 3222,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 4\"}"
+      },
+      "recovery": {
+        "valid": true,
+        "error": null,
+        "plan": [
+          "Inspect the repository and identify the minimal change",
+          "Apply a bounded change",
+          "Run relevant verification"
+        ],
+        "latency_seconds": 5.99,
+        "input_tokens": 3315,
+        "generated_tokens": 56,
+        "output": "{\"plan\": [\"Inspect the repository and identify the minimal change\", \"Apply a bounded change\", \"Run relevant verification\"], \"action\": {\"kind\": \"file\", \"op\": \"read\", \"path\": \"mypy\"}, \"summary\": \"trajectory step 6\"}"
+      },
+      "changed_plan": false
+    }
+  ]
+}

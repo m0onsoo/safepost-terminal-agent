@@ -22,6 +22,7 @@ Run, as applicable:
 python -m pytest -q
 python scripts/check_capability_map.py --check
 python scripts/check_contamination.py --input training/data
+python scripts/verify_submission_evidence.py
 docker compose config
 docker compose build
 docker compose up --wait

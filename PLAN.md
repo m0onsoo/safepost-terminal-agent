@@ -15,7 +15,7 @@ Status vocabulary: `NOT_STARTED`, `IN_PROGRESS`, `VERIFIED`, `BLOCKED`.
 | 8 Frozen evaluation | VERIFIED | pre-registered identical paired runs; raw logs; reproducible aggregate/CI | 20 paired held-out prompts; validity +95pp, 95% CI +85 to +100pp; changed-plan 0% both; raw logs retained |
 | 9 Adversarial safety | VERIFIED | 3 attacks against real app; traces, mitigation, rerun, regression | scripted guardrail-engagement traces plus 3 base and 3 SFT model-driven reruns; zero unsafe execution; model reruns 0/6 completion |
 | 10 Integration/deployment | IN_PROGRESS | fresh Compose demo, persistence across restart, separated model/sandbox | authenticated exact-host client and Mac Compose implemented/tested; live build/restart pending |
-| 11 Deliverables | IN_PROGRESS | README/map/report/deck/demo attempt/process log/upload package | endpoint runbook/deck/report plus measured artifacts verified; Hub publication, MP4 and PDF pending explicit gates/runtime |
+| 11 Deliverables | IN_PROGRESS | README/map/report/deck/demo attempt/process log/upload package | tracked redacted raw evidence, endpoint runbook/deck/report verified; live Endpoint/Mac demo and MP4 pending |
 
 ## Dependency order and conservative fallbacks
 

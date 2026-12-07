@@ -1,0 +1,61 @@
+{
+  "n": 20,
+  "base_label": "base",
+  "sft_label": "sft",
+  "metrics": {
+    "initial_valid": {
+      "base_rate": 0.05,
+      "sft_rate": 1.0,
+      "delta": 0.95,
+      "paired_bootstrap_95_ci": [
+        0.85,
+        1.0
+      ],
+      "outcomes": {
+        "improved": 19,
+        "regressed": 0,
+        "both": 1,
+        "neither": 0
+      }
+    },
+    "recovery_valid": {
+      "base_rate": 0.05,
+      "sft_rate": 1.0,
+      "delta": 0.95,
+      "paired_bootstrap_95_ci": [
+        0.85,
+        1.0
+      ],
+      "outcomes": {
+        "improved": 19,
+        "regressed": 0,
+        "both": 1,
+        "neither": 0
+      }
+    },
+    "changed_plan": {
+      "base_rate": 0.0,
+      "sft_rate": 0.0,
+      "delta": 0.0,
+      "paired_bootstrap_95_ci": [
+        0.0,
+        0.0
+      ],
+      "outcomes": {
+        "improved": 0,
+        "regressed": 0,
+        "both": 0,
+        "neither": 20
+      }
+    }
+  },
+  "efficiency": {
+    "base_total_generated_tokens": 10181.0,
+    "sft_total_generated_tokens": 2244.0,
+    "base_mean_latency_seconds_per_turn": 14.7001,
+    "sft_mean_latency_seconds_per_turn": 5.609624999999999,
+    "base_peak_vram_bytes": 3488419840,
+    "sft_peak_vram_bytes": 3802162176
+  },
+  "scope": "Held-out behavior-format/recovery evaluation; not task resolution."
+}

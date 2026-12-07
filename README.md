@@ -154,6 +154,7 @@ python -m evals.analysis.compare_behavior \
 python scripts/build_results_chart.py \
   --input artifacts/evaluation/behavior-comparison.json \
   --output deliverables/assets/behavior-comparison.svg
+python scripts/verify_submission_evidence.py
 ```
 
 Measured paired results:
@@ -168,6 +169,16 @@ Measured paired results:
 
 There were 19 improved and zero regressed pairs for each validity metric. The second-turn result means the SFT model emitted a parseable action after synthetic failure feedback; because its plan did not change, it is not evidence of genuine self-correction. The aggregate JSON is also preserved as `deliverables/EVALUATION_SUMMARY.json`.
 
+### Model-driven development-task preflight
+
+The frozen comparison generated actions but did not edit or test a repository. A separate, non-benchmark preflight runs the SFT model through the production workflow on the calculator fixture: the initial tests must fail, the model must inspect and edit `calculator.py`, the same tests must pass, and the trace must contain the plan and observations. It uses `LocalTestExecutor` on the allocated GPU node, so it is model-driven development evidence but not Docker deployment evidence.
+
+```bash
+sbatch scripts/slurm_dev_task.sbatch artifacts/evaluation/dev-task-sft-20261207
+```
+
+The Codex sandbox could not contact the SLURM controller on 2026-12-07, so no job or result is claimed. After submission from an authorized USC shell, inspect `artifacts/evaluation/dev-task-sft-20261207/summary.json`; only `success: true`, a failing `pre_test`, a passing `post_test`, a non-empty source diff and a valid trace establish completion. The Mac Endpoint demo remains the required Docker/video gate even if this preflight succeeds.
+
 ## Safety and limitations
 
 Unconditionally denied: workspace escape, sensitive host paths, secret/environment access, privilege/namespace changes, Docker/cluster control, shell grammar and obfuscation. Human approval is required for deletion, package installation, networking and process control. Approval is bound to the exact task and command and is single-use. Trace payloads are redacted before append and linked by hashes; this detects casual tampering but is not a cryptographic transparency service.
@@ -179,6 +190,7 @@ Known limitations include incomplete shell/path semantic coverage, no durable re
 - Evaluation report: `deliverables/EVALUATION_REPORT.md`
 - Machine-readable measured summary: `deliverables/EVALUATION_SUMMARY.json`
 - Measured comparison chart: `deliverables/assets/behavior-comparison.svg`
+- Redacted raw generations and all nine attack traces: `deliverables/evidence/`
 - 12-slide technical deck source: `deliverables/TECHNICAL_PRESENTATION.md`
 - Demo plan and recording commands: `deliverables/DEMO_SCRIPT.md`
 - Process disclosure: `PROCESS_LOG.md`
