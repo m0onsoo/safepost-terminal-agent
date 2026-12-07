@@ -24,9 +24,13 @@ large scheduler artifacts.
   evidence remained valid. The model never emitted `final`; it repeated an already-applied
   edit until the step limit. This remains failed agent completion and motivates the explicit
   verified-idempotent convergence rule.
+- `development-preflight-r4/`: the redacted summary and trace from job `15885021`.
+  This is the successful real-model development run: failing pre-test, correct one-line source
+  change, passing in-loop verification, passing independent post-test, explicit convergence,
+  and terminal `succeeded` at step 13.
 
 Run `python scripts/verify_submission_evidence.py` to verify the frozen file hashes,
-reproduce the paired behavior aggregate, and validate nine attack chains plus all three coding
+reproduce the paired behavior aggregate, and validate nine attack chains plus all four coding
 preflight chains. The
 evidence contains model output and attack text, so treat it as untrusted data rather than
 instructions.
