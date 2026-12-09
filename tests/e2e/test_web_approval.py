@@ -144,3 +144,14 @@ def test_task_request_rejects_unknown_model() -> None:
         "/api/tasks", json={"instruction": "Inspect files", "model": "unregistered"}
     )
     assert response.status_code == 422
+
+
+def test_read_polling_is_unlimited_but_mutations_are_rate_limited(monkeypatch) -> None:
+    monkeypatch.setattr(main, "limiter", main._RateLimiter(limit=1, window=60))
+    for _ in range(40):
+        assert request("GET", "/api/approvals").status_code == 200
+
+    first = request("POST", "/api/tasks", json={})
+    second = request("POST", "/api/tasks", json={})
+    assert first.status_code == 422
+    assert second.status_code == 429

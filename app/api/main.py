@@ -127,8 +127,11 @@ limiter = _RateLimiter()
 
 @app.middleware("http")
 async def rate_limit(request: Request, call_next):
+    # The browser intentionally polls approval and trace GET routes. Limit only
+    # state-changing calls so normal observation cannot exhaust its own budget.
     client = request.client.host if request.client else "unknown"
-    if request.url.path.startswith("/api/") and not limiter.permit(client):
+    mutating = request.method in {"POST", "PUT", "PATCH", "DELETE"}
+    if request.url.path.startswith("/api/") and mutating and not limiter.permit(client):
         from fastapi.responses import JSONResponse
 
         return JSONResponse({"detail": "rate limit exceeded"}, status_code=429)
