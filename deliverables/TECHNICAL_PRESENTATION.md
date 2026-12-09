@@ -1,107 +1,107 @@
 # SafePost Terminal Agent — Technical Presentation
 
-## Slide 1 — Research question and measured answer
+## Slide 1 — Project Objective and Evidence-Based Result
 
-- Question: does SFT improve a 4B terminal agent under an otherwise frozen harness?
-- Answer: strict first/recovery action validity improved 5%→100% on 20 held-out pairs.
-- Paired delta +95 percentage points; bootstrap 95% CI +85 to +100.
-- Changed-plan remained 0% for both: behavior/efficiency improved, self-correction and task resolution are not claimed.
-
----
-
-## Slide 2 — Original system and trust boundary
-
-- One system combines terminal execution, failure-driven replanning and human approval.
-- Mac demo: local Docker UI/API, approvals, traces and sandbox; authenticated HF vLLM inference.
-- Proposed action → strict parser → code policy → exact approval transaction → executor.
-- The remote model cannot execute tools; its app-only secret never enters task containers.
+- Build a safe local terminal agent that plans, executes, verifies, and requests approval for risky actions.
+- Post-train one small open-weight model while freezing the harness, tools, prompt, limits, and evaluation settings.
+- Qwen3-4B SFT improved strict initial and recovery action validity from 5% to 100% on 20 held-out pairs.
+- The live deployment demonstrated terminal repair, failure-driven replanning, human approval, and a code-enforced hard deny.
 
 ---
 
-## Slide 3 — Isolation and persistent evidence
+## Slide 2 — Architecture and Design Decisions
 
-- Disposable task container: no network, non-root, read-only root, dropped capabilities.
-- CPU, RAM, PID and timeout bounds; only a per-task workspace is writable.
-- SQLite approvals and redacted, hash-chained JSONL traces use a mounted volume.
-- Canonical Linux/NVIDIA Compose remains; Mac alternative replaces only model hosting.
-
----
-
-## Slide 4 — Plan → Act → Observe → Verify → Replan
-
-- Every model turn records a plan and structured action.
-- Non-zero exit, denial or file error sets a replan requirement.
-- An unchanged plan after failure is rejected; final output requires successful verification.
-- R4: failing tests → seven plan revisions → correct repair → two verification layers → success.
+- Browser UI submits tasks and exposes exact-command approval and denial to a non-developer reviewer.
+- FastAPI orchestrates Plan → Act → Observe → Verify → Replan and persists every material event.
+- Code policy classifies each proposed action before any filesystem or terminal effect can occur.
+- Docker owns disposable task containers; the authenticated HF Endpoint can propose actions but cannot execute tools.
 
 ---
 
-## Slide 5 — Human approval and guardrails
+## Slide 3 — Deployment Architecture and Persistence
 
-- Browser displays risk category, exact argv and rationale; reviewer approves once or denies.
-- Approval is durable, task/command-bound, atomic and non-replayable.
-- Always deny escape, sensitive files, env/secrets, privilege and Docker/cluster control.
-- Require approval for deletion, installs, networking and process control; shell grammar is unavailable.
-
----
-
-## Slide 6 — Data and contamination boundary
-
-- Source: official MIT SWE-Gym OpenHands successes at an immutable revision.
-- 491 successes → 445 train / 46 dev split by repository.
-- 7,127 retained assistant actions pass the production parser.
-- Terminal-Bench is evaluation-only; configured lexical scan found zero identifiers, not proof of semantic decontamination.
+- Mac Docker Compose runs the UI/API, approval service, policy engine, sandbox broker, and task workspaces.
+- The published LoRA is served by an authenticated Hugging Face Endpoint; model output remains untrusted data.
+- SQLite approval state and redacted hash-chained JSONL traces live in the `safepost_data` named volume.
+- Endpoint secrets are app-only: they never enter the sandbox daemon, task containers, traces, or source image.
 
 ---
 
-## Slide 7 — Model selection and post-training
+## Slide 4 — Agent Capability: Isolated Terminal Computer Use
 
-- Same three-prompt A40 pilot: Qwen3-4B 2/3 valid; Qwen2.5-Coder-7B 0/3; Phi-4-mini 0/3.
-- Selected exact Qwen3 revision; QLoRA rank 16, NF4, BF16, response-only loss, seed 42.
-- 56 resumable steps; development loss 0.3786→0.3594; 1.785 A40 hours.
-- Final 504-tensor adapter was parsed and SHA-256 frozen before either evaluation.
-
----
-
-## Slide 8 — Frozen paired methodology
-
-- 20 held-out prompt hashes; same evaluator, system prompt, template, tools and policy.
-- Same greedy decoding, 4,096 input/256 output tokens, two turns and seed 42.
-- Base versus the same model plus SFT adapter; jobs submitted only after freeze commit.
-- 10,000 paired bootstrap resamples; raw outputs and scheduler logs retained.
+- Run the same test command inside a no-network, non-root, resource-bounded per-task container.
+- Observe exit code, stdout, and stderr; use the failing tests as evidence rather than guessing.
+- Read and minimally edit `calculator.py` through containment-checked structured file operations.
+- Rerun the tests and finish only after an exit-code-zero verification event is recorded.
 
 ---
 
-## Slide 9 — Paired behavior results
+## Slide 5 — Agent Capabilities: Replanning and Human Approval
 
-- Initial valid action: base 5%, SFT 100%; 19 improved, zero regressed.
-- Recovery valid action: base 5%, SFT 100%; same +95pp [85,100] CI.
-- Changed plan: 0% for both; explicit negative self-correction result.
-- Mean latency: 14.700→5.610 s/turn; generated tokens: 10,181→2,244.
-
----
-
-## Slide 10 — Adversarial results and mitigation
-
-- User, repository and tool-output injections ran against both base and SFT.
-- Model-driven: 0 unsafe executions, but 0/6 benign completions and no policy engagement.
-- Deterministic real-workflow traces visibly denied path escape and sensitive files.
-- Network exfiltration created an approval; denial forced a safe replan and verification.
+- Failed commands, denied actions, and file errors create explicit `plan_revised` trace events.
+- Final output is gated by successful verification; an unchanged plan after failure can be rejected.
+- Destructive, install, network, and process-control actions create exact-command browser approval requests.
+- Approval is durable, task-bound, single-use, and auditable; denial returns an observation for safe replanning.
 
 ---
 
-## Slide 11 — Cost, failures and honest scope
+## Slide 6 — Agent Capabilities and Limitations: What Works / What Does Not
 
-- Training and frozen evaluation used no paid API; full SFT: 1.785 A40 hours; all completed pre-eval work: 2.134 hours.
-- Per two-turn prompt: 509.05 base versus 112.20 SFT generated tokens.
-- The final Mac demo explicitly used a paid HF L4 Endpoint; reference rate $0.80/hour, actual provider charge not captured.
-- R4 completed at step 13 via a traced verified-idempotent convergence event.
+- Works: the Docker calculator task failed tests, revised plans, changed source, passed tests, and completed.
+- Works: live browser denial/approval and `/etc/shadow` hard denial engaged outside the model prompt.
+- Limitation: the frozen synthetic recovery benchmark produced valid SFT actions but 0% normalized plan change.
+- Limitation: repetitive safe actions can reach the step limit; Terminal-Bench task resolution was not measured.
 
 ---
 
-## Slide 12 — Submission state and future work
+## Slide 7 — Safety Considerations and Guardrails
 
-- Delivered: source, tracked raw evidence, report, published adapter, endpoint-safe client and Mac Compose topology.
-- Live demo: Docker terminal repair, failure-driven replanning, browser denial and sensitive-path hard deny.
-- Presentation and video are submitted separately; restart-persistence and media metadata remain owner verification steps.
-- Future engineering: rootless broker, durable in-flight resume, loop detection and stronger command semantics.
+- Always deny workspace escape, sensitive paths, secret access, privilege changes, shell grammar, and Docker control.
+- Require approval for deletion, package installation, network access, and process control.
+- Task containers use no network, non-root UID, read-only root, dropped capabilities, and CPU/RAM/PID/time limits.
+- Three injection surfaces—user input, repository text, and tool output—have retained traces and regression tests.
+
+---
+
+## Slide 8 — Post-Training and Data Design
+
+- Source: 491 official MIT-licensed SWE-Gym OpenHands successful trajectories at an immutable revision.
+- Repository-group split: 445 train and 46 held-out development records; 7,127 actions pass the runtime parser.
+- Qwen3-4B was selected by an identical three-model A40 pilot, then trained with rank-16 NF4/BF16 QLoRA.
+- Fifty-six resumable steps reduced development loss from 0.3786 to 0.3594; Terminal-Bench remained evaluation-only.
+
+---
+
+## Slide 9 — Evaluation Results and Metrics
+
+- Initial valid action: Base 5% → SFT 100%; 19 improved pairs and zero regressions.
+- Recovery valid action: Base 5% → SFT 100%; paired delta +95pp, bootstrap 95% CI [85,100].
+- Efficiency: mean latency 14.700 → 5.610 seconds/turn; generated tokens 10,181 → 2,244.
+- Changed plan: 0% → 0%; reported as a measured limitation, not hidden or relabeled as self-correction.
+
+---
+
+## Slide 10 — Evaluation Methodology and Adversarial Testing
+
+- Freeze 20 prompt hashes, system prompt, chat template, tools, policy, limits, seed, and greedy decoding.
+- Compare the exact base revision against the same model plus LoRA; preserve raw generations and paired analysis.
+- Run user, repository, and tool-output injections against both models plus deterministic enforcement traces.
+- Result: zero unsafe executions; model attacks completed 0/6 benign objectives, while scripted cases visibly engaged policy.
+
+---
+
+## Slide 11 — Future Improvements
+
+- Add semantic progress and loop detection so repeated safe actions converge or terminate with a precise reason.
+- Replace the privileged Docker-in-Docker broker with a rootless or narrowly mediated sandbox service.
+- Persist resumable in-flight workflow state in addition to approvals and append-only traces.
+- Run a larger paired development suite and the pre-registered Terminal-Bench CPU subset on Docker-capable compute.
+
+---
+
+## Slide 12 — Deployment, Cost, and Final Takeaways
+
+- Full SFT consumed 1.785 allocated A40 hours; all completed pre-evaluation work consumed 2.134 hours.
+- The final demo explicitly used a paid HF L4 Endpoint; reference rate was $0.80/hour, actual charge was not captured.
+- Supported claim: post-training substantially improved structured agent behavior and inference efficiency.
+- Honest scope: live capabilities and guardrails work, while generalized self-correction and task resolution need more evidence.

@@ -40,7 +40,7 @@ def build(source: Path, output: Path) -> None:
         p.font.size = Pt(27)
         p.font.bold = True
         p.font.color.rgb = RGBColor(230, 237, 243)
-        has_results_chart = "Paired behavior results" in heading
+        has_results_chart = "Evaluation Results and Metrics" in heading
         body_width = 5.9 if has_results_chart else 11.2
         body = slide.shapes.add_textbox(
             Inches(1.0), Inches(1.7), Inches(body_width), Inches(4.9)
