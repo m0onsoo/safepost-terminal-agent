@@ -120,7 +120,9 @@ class DockerExecutor(_PolicyExecutor):
             "--cpus=1.0",
             "--user=10001:10001",
             "--tmpfs=/tmp:rw,noexec,nosuid,size=64m",
-            f"--mount=type=bind,src={self.workspace},dst=/workspace,rw",
+            # Docker's --mount long syntax is writable by default. A bare `rw`
+            # field is invalid because long-syntax fields must be key=value.
+            f"--mount=type=bind,src={self.workspace},dst=/workspace",
             "--workdir",
             str(container_cwd),
             self.image,

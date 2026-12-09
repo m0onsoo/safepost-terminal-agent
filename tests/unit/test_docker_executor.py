@@ -21,6 +21,8 @@ def test_docker_executor_is_locked_down_by_default(tmp_path: Path, monkeypatch) 
     argv = captured["argv"]
     assert "--network=none" in argv and "--read-only" in argv and "--cap-drop=ALL" in argv
     assert "--security-opt=no-new-privileges" in argv and "--user=10001:10001" in argv
+    assert f"--mount=type=bind,src={workspace.resolve()},dst=/workspace" in argv
+    assert not any(part.endswith(",rw") for part in argv if part.startswith("--mount="))
     assert not any("docker.sock" in part for part in argv)
     assert set(captured["env"]) == {"PATH", "DOCKER_HOST"}
 
