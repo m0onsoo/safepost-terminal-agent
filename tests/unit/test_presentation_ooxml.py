@@ -2,8 +2,13 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
+import pytest
+
 
 PPTX = Path(__file__).parents[2] / "deliverables" / "TECHNICAL_PRESENTATION.pptx"
+pytestmark = pytest.mark.skipif(
+    not PPTX.exists(), reason="presentation is submitted separately from the source repository"
+)
 NS = {
     "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
     "p": "http://schemas.openxmlformats.org/presentationml/2006/main",

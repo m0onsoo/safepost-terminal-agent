@@ -2,7 +2,17 @@
 
 SafePost is an original local terminal-agent research system for comparing a small open-weight model with a post-trained derivative under a frozen harness. It combines three assignment capabilities in one workflow: isolated terminal computer use, multi-step self-correction, and browser-accessible human approval. Safety decisions are enforced in code, not delegated to the language model.
 
-**Evidence status:** the policy, approval API/UI path, state machine, append-only trace store, structured file edits, aggregator, and deterministic adversarial fixtures are implemented and tested. Full 56-step QLoRA completed and the frozen 20-prompt comparison found strict initial/recovery action validity improved from 5% to 100% (paired delta +95 percentage points; bootstrap 95% CI +85 to +100). Mean latency fell from 14.700 to 5.610 seconds per turn and generated tokens from 10,181 to 2,244. Changed-plan behavior remained 0% for both models, so this project claims improved agent behavior/efficiency, not task resolution or improved self-correction. Docker runtime, Terminal-Bench scores, browser recording, PDF rendering, and MP4 remain unverified.
+## Submission materials
+
+- [Evaluation report](deliverables/EVALUATION_REPORT.md)
+- [Machine-readable evaluation summary](deliverables/EVALUATION_SUMMARY.json)
+- [Individual process log](PROCESS_LOG.md)
+- [Requirement and evidence matrix](docs/RUBRIC_MATRIX.md)
+- [Open-source research and attribution](docs/OSS_RESEARCH.md)
+
+The presentation PPTX, demo script, and demo media are submitted separately through the course portal and are intentionally not tracked in this source repository. The Markdown presentation source remains tracked for technical transparency.
+
+**Evidence status:** the policy, approval API/UI path, state machine, append-only trace store, structured file edits, aggregator, and deterministic adversarial fixtures are implemented and tested. Full 56-step QLoRA completed and the frozen 20-prompt comparison found strict initial/recovery action validity improved from 5% to 100% (paired delta +95 percentage points; bootstrap 95% CI +85 to +100). Mean latency fell from 14.700 to 5.610 seconds per turn and generated tokens from 10,181 to 2,244. Changed-plan behavior remained 0% for both models, so this project claims improved agent behavior/efficiency, not task resolution or improved self-correction. An owner-operated Mac Docker deployment used the published adapter through an authenticated Hugging Face Endpoint and exercised terminal repair, live approval/denial, and a sensitive-path hard deny. Terminal-Bench resolution, a container-restart persistence demonstration, PDF rendering, and final submitted-video metadata are not claimed as verified repository evidence.
 
 ## Architecture
 
@@ -40,6 +50,8 @@ No secret belongs in the Compose file or image. Model downloads are public. Paid
 ## Alternative Mac + Hugging Face Endpoint deployment
 
 The submission demo may use a separate deployment topology: UI/API, approval, persistent traces and the Docker-in-Docker task sandbox run locally on the owner's Mac, while a private Hugging Face dedicated Inference Endpoint runs the exact Qwen base revision and the published SafePost LoRA. This is a statically selected deployment, not automatic cloud/local routing. The remote model can only return proposed JSON actions; every filesystem effect, command policy decision, approval and execution remains local.
+
+The adapter used for the submitted demo was published as `m0onsoo/safepost-qwen3-4b-sft` at immutable revision `5332756453b591ca3e0f97f0c14da510fa0edc22`. The owner explicitly enabled the publication and paid-endpoint gates, deployed the authenticated Endpoint, and ran the local Compose application on macOS. Tokens and provider receipts are intentionally excluded from the repository.
 
 The endpoint client accepts only HTTPS, requires an exact configured hostname ending in `.endpoints.huggingface.cloud`, rejects URL credentials/query/path fragments, and reads the bearer token from an app-only Docker secret. `compose.endpoint.yaml` deliberately omits the model container, gives egress only to the orchestrator and sandbox daemon, and does not forward the secret to task containers.
 
@@ -142,7 +154,7 @@ SAFEPOST_MODEL_ENDPOINT=http://127.0.0.1:8000 harbor run \
 python -m evals.analysis.aggregate --input runs/evaluation --output artifacts/evaluation-summary.json
 ```
 
-The aggregator reports resolution, paired outcomes/CI, valid calls, steps, latency, tokens, timeouts and policy interventions. Never describe a subset as a full leaderboard run. Harbor was not executed because this host has no Docker runtime; no Terminal-Bench resolution score is claimed. Current results and blockers are in `deliverables/EVALUATION_REPORT.md`.
+The aggregator reports resolution, paired outcomes/CI, valid calls, steps, latency, tokens, timeouts and policy interventions. Never describe a subset as a full leaderboard run. Harbor was not executed because the school host has no Docker runtime; no Terminal-Bench resolution score is claimed. Current results and limitations are in the [evaluation report](deliverables/EVALUATION_REPORT.md).
 
 The Docker-independent held-out behavior comparison was frozen separately and does not claim task resolution. Jobs `14988503` and `14988522` used the identical 20 prompts, prompt/template/tool hashes, NF4 double quantization, BF16 compute, greedy decoding, 4,096 input tokens, 256 output tokens, seed 42 and two turns; the adapter was the only model difference. Reproduce the paired rates, bootstrap intervals and SVG chart with:
 
@@ -169,27 +181,9 @@ Measured paired results:
 
 There were 19 improved and zero regressed pairs for each validity metric. The second-turn result means the SFT model emitted a parseable action after synthetic failure feedback; because its plan did not change, it is not evidence of genuine self-correction. The aggregate JSON is also preserved as `deliverables/EVALUATION_SUMMARY.json`.
 
-### Model-driven development-task preflight
+### End-to-end development evidence
 
-The frozen comparison generated actions but did not edit or test a repository. A separate, non-benchmark preflight runs the SFT model through the production workflow on the calculator fixture: the initial tests must fail, the model must inspect and edit `calculator.py`, the same tests must pass, and the trace must contain the plan and observations. It uses `LocalTestExecutor` on the allocated GPU node, so it is model-driven development evidence but not Docker deployment evidence.
-
-```bash
-sbatch scripts/slurm_dev_task.sbatch artifacts/evaluation/dev-task-sft-20261207
-```
-
-Job `15883040` produced a real partial result: the initial tests failed, the SFT model inspected `calculator.py`, changed `left - right` to `left + right`, and an independent post-test passed 2/2. The agent nevertheless ended `failed` at 24 steps because it repeated the already-applied replacement, then kept an unchanged plan instead of issuing in-loop verification. The tracked summary and trace are under `deliverables/evidence/development-preflight/`; this is successful code repair but not successful agent task completion.
-
-Job `15883947` (R2) again made the correct repair and improved the evidence: the agent ran the test command with `purpose=verify`, received exit code 0, and the independent post-test passed 2/2. It still ended `failed` at 24 steps. The model immediately repeated the identical successful test as `purpose=act`, which cleared the prior verification flag, then issued final actions that the workflow correctly rejected. Its redacted summary and trace are under `deliverables/evidence/development-preflight-r2/`.
-
-Job `15884488` (R3) preserved the correct repair and passed both in-loop verification and the independent 2/2 post-test. Verification also survived the redundant successful command. The model nevertheless emitted 12 already-applied edits instead of `final` and reached step 24, so R3 remains failed agent completion. Its evidence is under `deliverables/evidence/development-preflight-r3/`.
-
-The harness therefore treats an already-applied edit after successful verification as an explicit convergence signal, records the reason, and returns a deterministic evidence-backed result. It cannot trigger before verification; mutations, different commands, or failures still invalidate evidence. The final append-only run was:
-
-```bash
-sbatch scripts/slurm_dev_task.sbatch artifacts/evaluation/dev-task-sft-20261207-r4
-```
-
-Job `15885021` succeeded at step 13. Its summary contains `success: true`, a failing 2/2 pre-test, one real source change, passing in-loop verification, a passing independent 2/2 post-test, non-empty source diff, convergence event, and `task_completed`. The tracked evidence is under `deliverables/evidence/development-preflight-r4/`. This establishes one real model-driven development task; the Mac Endpoint demo remains the separate Docker/video gate.
+The frozen comparison generated actions but did not edit a repository. A separate non-benchmark run therefore exercised the production workflow on a calculator fixture. Server job `15885021` observed the initial 2/2 test failure, revised its plan, made one correct source change, passed in-loop and independent verification, recorded an explicit convergence event, and completed at step 13. Its redacted trace is under `deliverables/evidence/development-preflight-r4/`; the [evaluation report](deliverables/EVALUATION_REPORT.md) retains the three earlier failed runs and their mitigations. The owner-operated Mac demo separately exercised the same failing-test, edit, and passing-test sequence through `DockerExecutor` and the authenticated Endpoint.
 
 ## Safety and limitations
 
@@ -199,17 +193,15 @@ Known limitations include incomplete shell/path semantic coverage, no durable re
 
 ## Deliverables
 
-- Evaluation report: `deliverables/EVALUATION_REPORT.md`
-- Machine-readable measured summary: `deliverables/EVALUATION_SUMMARY.json`
-- Measured comparison chart: `deliverables/assets/behavior-comparison.svg`
-- Redacted raw generations and all nine attack traces: `deliverables/evidence/`
-- 12-slide technical deck source: `deliverables/TECHNICAL_PRESENTATION.md`
-- Demo plan and recording commands: `deliverables/DEMO_SCRIPT.md`
-- Process disclosure: `PROCESS_LOG.md`
-- Requirements/evidence: `docs/RUBRIC_MATRIX.md`
-- OSS/licensing research: `docs/OSS_RESEARCH.md`, `THIRD_PARTY_NOTICES.md`
+- [Evaluation report](deliverables/EVALUATION_REPORT.md)
+- [Machine-readable measured summary](deliverables/EVALUATION_SUMMARY.json)
+- [Measured comparison chart](deliverables/assets/behavior-comparison.svg)
+- [Redacted raw generations and attack traces](deliverables/evidence/)
+- [Process disclosure](PROCESS_LOG.md)
+- [Requirements and evidence](docs/RUBRIC_MATRIX.md)
+- [OSS and licensing research](docs/OSS_RESEARCH.md) and [third-party notices](THIRD_PARTY_NOTICES.md)
 
-Hugging Face publication has not occurred: `ENABLE_HF_PUSH` was not enabled. The upload-ready local package at `artifacts/hf-package/` contains the adapter, model card, resolved training config, provenance hashes and measured evaluation summary. `scripts/publish_hf_adapter.py` promotes the adapter files to repository root so vLLM can load the Hub model ID directly, but only after owner review and explicit enablement.
+The verified adapter was published to `m0onsoo/safepost-qwen3-4b-sft` at revision `5332756453b591ca3e0f97f0c14da510fa0edc22`. The publication contains the adapter, model card, resolved training configuration, evaluation summary, license, and provenance metadata. The presentation PPTX, demo script, and final video are submitted separately and excluded from Git by design.
 
 ## Capability-to-Code Map
 
@@ -224,8 +216,8 @@ Generated by `scripts/check_capability_map.py`; paths and symbols are checked im
 | Guardrails | Command/path/network/secret policy | `src/security/policy.py:L33` | `CommandPolicy` | Code-enforced before executor; shell grammar removed |
 | Adversarial Evals | Three injection surfaces | `evals/security/run_attacks.py:L32` | `run_case` | User, repository, and tool-output attacks with real traces |
 | Evaluation Harness | Paired quantitative aggregation | `evals/analysis/aggregate.py:L17` | `aggregate` | Resolution, calls, steps, latency, tokens, interventions, paired CI |
-| Deployment / Persistence | Compose isolation and append-only traces | `src/storage/traces.py:L37` | `TraceStore` | Mounted SQLite/JSONL volume; hash-chained redacted traces |
-| Alternative Deployment | Mac Docker with authenticated managed inference | `src/models/openai_compatible.py:L12` | `OpenAICompatibleClient` | Exact-host HTTPS allowlist; app-only secret; local policy and sandbox |
+| Deployment / Persistence | Mac Docker Compose + HF Endpoint with durable local state | `compose.endpoint.yaml:L2` | `app / sandbox / safepost_data` | Local UI, policy and task containers; authenticated remote LoRA inference; named-volume SQLite approvals and hash-chained JSONL traces |
+| Remote Model Boundary | Authenticated managed inference client | `src/models/openai_compatible.py:L12` | `OpenAICompatibleClient` | Exact-host HTTPS allowlist and app-only secret; remote output can only propose local policy-checked actions |
 | Post-training | QLoRA SFT entry point | `training/scripts/train_sft.py:L68` | `main` | Pinned TRL/PEFT config; checkpoints and adapter export |
 <!-- CAPABILITY_MAP_END -->
 

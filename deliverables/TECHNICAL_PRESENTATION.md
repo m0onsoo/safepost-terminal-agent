@@ -92,16 +92,16 @@
 
 ## Slide 11 — Cost, failures and honest scope
 
-- Paid APIs: $0; full SFT: 1.785 A40 hours; all completed pre-eval work: 2.134 hours.
+- Training and frozen evaluation used no paid API; full SFT: 1.785 A40 hours; all completed pre-eval work: 2.134 hours.
 - Per two-turn prompt: 509.05 base versus 112.20 SFT generated tokens.
-- Planned HF L4 demo endpoint: $0.80/hour; two-hour authorization estimate $1.60.
+- The final Mac demo explicitly used a paid HF L4 Endpoint; reference rate $0.80/hour, actual provider charge not captured.
 - R4 completed at step 13 via a traced verified-idempotent convergence event.
 
 ---
 
-## Slide 12 — Submission state and future gates
+## Slide 12 — Submission state and future work
 
-- Delivered: source, tracked raw evidence, endpoint-safe client, Mac Compose, report and deck.
-- Pre-demo: pin the published adapter commit, start Mac Compose, and record the live workflow.
-- On the Mac: build/health/restart Compose and record the 5–10 minute live UI demo.
+- Delivered: source, tracked raw evidence, report, published adapter, endpoint-safe client and Mac Compose topology.
+- Live demo: Docker terminal repair, failure-driven replanning, browser denial and sensitive-path hard deny.
+- Presentation and video are submitted separately; restart-persistence and media metadata remain owner verification steps.
 - Future engineering: rootless broker, durable in-flight resume, loop detection and stronger command semantics.

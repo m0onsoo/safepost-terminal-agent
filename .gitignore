@@ -34,6 +34,9 @@ data/
 *.sqlite3
 *.db
 deliverables/*.mp4
+# Submitted separately through the course portal, not through the source repository.
+deliverables/TECHNICAL_PRESENTATION.pptx
+deliverables/DEMO_SCRIPT.md
 
 # Editors/OS
 .DS_Store

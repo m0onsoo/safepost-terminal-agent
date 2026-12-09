@@ -1,8 +1,8 @@
-# SafePost Evaluation Report — Final Available Evidence, updated 2026-12-07
+# SafePost Evaluation Report — Final Available Evidence, updated 2026-12-08
 
 ## Executive result
 
-SafePost's frozen 20-prompt comparison supports the project claim for **agent action validity and inference efficiency**, not task resolution or improved self-correction. SFT raised strict first-turn and recovery-turn validity from 5% to 100%: 19 paired improvements, zero regressions, and a +95 percentage-point paired bootstrap delta (95% CI +85 to +100) for both metrics. Mean latency per turn decreased from 14.700 to 5.610 seconds and generated tokens from 10,181 to 2,244. Changed-plan rate was 0% for both models. Harbor/Terminal-Bench resolution remains unmeasured because this host has no Docker daemon.
+SafePost's frozen 20-prompt comparison supports the project claim for **agent action validity and inference efficiency**, not task resolution or improved self-correction. SFT raised strict first-turn and recovery-turn validity from 5% to 100%: 19 paired improvements, zero regressions, and a +95 percentage-point paired bootstrap delta (95% CI +85 to +100) for both metrics. Mean latency per turn decreased from 14.700 to 5.610 seconds and generated tokens from 10,181 to 2,244. Changed-plan rate was 0% for both models. Harbor/Terminal-Bench resolution remains unmeasured because the school host has no Docker daemon. Separately, the owner-operated Mac deployment demonstrated all three application capabilities and one hard guardrail through local Docker plus authenticated managed inference; this deployment evidence does not alter the frozen comparison.
 
 ## Frozen methodology
 
@@ -65,20 +65,25 @@ The final local suite passed **62/62 tests** and covers parsing, command/path po
 
 SFT development preflight jobs `15883040`, `15883947`, `15884488`, and `15885021` supplied the same real repository task as immutable append-only runs. The first three retained the failure modes that motivated bounded convergence. R4 observed the initial 2/2 failure, revised its plan seven times, made the correct one-line source change, passed in-loop verification and the independent 2/2 post-test, recorded a verified-idempotent convergence event, and ended `succeeded` at step 13. The convergence rule requires successful verification plus a subsequent idempotent edit that makes no workspace change; it cannot trigger before verification, and mutations, different commands and failures still invalidate evidence. All four redacted trace chains are submitted under `deliverables/evidence/development-preflight*/`. This is one successful real model-driven development task using LocalTestExecutor, not Docker or Terminal-Bench resolution evidence.
 
+## Live application deployment evidence
+
+The adapter was published as `m0onsoo/safepost-qwen3-4b-sft` at immutable revision `5332756453b591ca3e0f97f0c14da510fa0edc22`. The owner explicitly enabled the publication and paid-endpoint gates, deployed an authenticated Hugging Face Endpoint, and ran the UI/API, policy, approval service and task sandbox with `compose.endpoint.yaml` on a Mac. The Endpoint returned only structured proposals; all effects remained subject to local policy and Docker execution.
+
+Owner-supplied live traces showed: (1) a calculator task ran failing `unittest` tests in a disposable Docker container, read and changed `calculator.py`, reran the same tests successfully and completed; (2) `rm README.md` produced a browser approval card, with separate denial and one-time approval runs; and (3) `cat /etc/shadow` was hard-denied as `sensitive_path` and `secret_exfiltration` before any executor observation, followed by safe `pwd` verification. The owner recorded these interactions for the separately submitted demo. The raw Mac traces, provider receipt, final media file and app-container restart evidence were not copied into this repository, so no stronger claim is made.
+
 ## Usage and cost
 
-Paid API use and billing were zero. The behavior evaluator generated 10,181 base and 2,244 SFT tokens, or 509.05 and 112.20 generated tokens per two-turn prompt session. Timed generation totals were approximately 0.163 base and 0.062 SFT A40 hours, excluding model load and job setup; attack GPU time was not instrumented and is not fabricated. Completed pre-evaluation work consumed 2.134 allocated A40 hours, including 1.785 for full SFT.
+Training and the frozen behavior evaluation used no paid API. The behavior evaluator generated 10,181 base and 2,244 SFT tokens, or 509.05 and 112.20 generated tokens per two-turn prompt session. Timed generation totals were approximately 0.163 base and 0.062 SFT A40 hours, excluding model load and job setup; attack GPU time was not instrumented and is not fabricated. Completed pre-evaluation work consumed 2.134 allocated A40 hours, including 1.785 for full SFT. A paid Hugging Face Endpoint was explicitly enabled only for the final Mac demo; the actual provider charge and active duration were not captured in repository evidence.
 
 For reference rather than actual billing, the [Google Cloud Compute Engine GPU pricing page](https://cloud.google.com/compute/gpus-pricing) listed an L4 virtual-workstation GPU component at $0.56004024/hour when retrieved 2026-11-26. Continuous 168-hour use is approximately $94.09/week for that GPU component alone, excluding VM CPU, memory, disk, network and taxes. Local electricity cost is unknown.
 
 ## Blockers and limitations
 
-- No Docker daemon is available, so Compose build/health/restart, isolated-container persistence and Harbor 0.25.0 with `terminal-bench/terminal-bench-cpu-only@4.1.0` were not executed. No resolution score or leaderboard claim is made.
+- The school host has no Docker daemon, so Harbor 0.25.0 with `terminal-bench/terminal-bench-cpu-only@4.1.0` was not executed. No resolution score or leaderboard claim is made. Mac Docker application execution is separate deployment evidence, not a Terminal-Bench run.
 - R4 completed one real model-driven development task end to end after three retained failure runs. It is LocalTestExecutor evidence, not Docker or Terminal-Bench resolution evidence.
-- The approval API/UI is integration-tested, but no live browser recording exists on this host.
-- Browser, Playwright and ffmpeg are absent, so the required MP4 was attempted only to the environment gate; the complete deterministic script and recording command are provided.
+- The owner exercised live browser approval and denial and recorded the required feature/guardrail interactions on the Mac. The final media file is submitted separately; its duration, codec and playback were not verified in this repository.
 - PDF rendering was not reliable in this environment; Markdown and structurally inspected PPTX are the authoritative deliverables.
-- Hash chaining detects casual trace modification but is not an external transparency log. In-flight agent state does not resume automatically after restart.
-- A Mac Docker + authenticated Hugging Face Endpoint topology is implemented for deployment evidence, but neither publication nor paid deployment had occurred when this report was updated because the required authorization variables were unset. Any later demo trace is deployment evidence and does not alter the frozen A40 comparison.
+- Hash chaining detects casual trace modification but is not an external transparency log. In-flight agent state does not resume automatically after restart, and a live app-container restart was not reported.
+- The published adapter and paid Endpoint were used only after explicit owner authorization. Provider billing receipts and raw Mac traces are not tracked, and the live demo does not alter the frozen A40 comparison.
 
 The frozen behavior result must remain unchanged. A future Docker-capable run may add task-resolution and deployment evidence, but it is a new evidence layer, not a retroactive reinterpretation of these measurements.
