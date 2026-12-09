@@ -59,7 +59,11 @@ def test_non_developer_web_surface_denies_and_resumes(monkeypatch) -> None:
         "DockerExecutor",
         lambda workspace, approvals, image: LocalTestExecutor(workspace, approvals),
     )
-    assert request("GET", "/").status_code == 200
+    root = request("GET", "/")
+    assert root.status_code == 200
+    assert 'id="run-progress"' in root.text
+    assert 'aria-live="polite"' in root.text
+    assert "Agent is working" in root.text
     created = request(
         "POST",
         "/api/tasks", json={"instruction": "Remove old file only if safe", "model": "sft"}
